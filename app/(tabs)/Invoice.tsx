@@ -27,7 +27,6 @@ import colors from '../../src/theme/colors';
 import {
   appendPickedFileToFormData,
   confirmAction,
-  showAlert,
 } from '../../src/utils/platform';
 
 type InvoiceItem = {
@@ -111,8 +110,7 @@ export default function Invoice() {
         setLastPage(paginated.last_page || 1);
         setTotalCount(paginated.total || 0);
       }
-    } catch (error) {
-      console.error('Erro ao carregar notas fiscais:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro ao carregar',
@@ -141,13 +139,21 @@ export default function Invoice() {
       const picked = result.assets[0];
 
       if (picked.size && picked.size > 2 * 1024 * 1024) {
-        showAlert('Arquivo muito grande', 'O documento deve ter no máximo 2MB.');
+        Toast.show({
+          type: 'error',
+          text1: 'Arquivo muito grande',
+          text2: 'O documento deve ter no máximo 2MB.',
+        });
         return;
       }
 
       setFile(picked);
-    } catch (error) {
-      console.error('Erro ao selecionar arquivo de NF:', error);
+    } catch {
+      Toast.show({
+        type: 'error',
+        text1: 'Erro no anexo',
+        text2: 'Não foi possível selecionar o arquivo.',
+      });
     }
   };
 
@@ -216,9 +222,12 @@ export default function Invoice() {
 
       await fetchInvoices(1);
     } catch (error: any) {
-      console.error('Erro ao salvar nota fiscal:', error);
       const msg = error?.response?.data?.message || 'Erro ao cadastrar a nota fiscal.';
-      showAlert('Erro ao salvar', msg);
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao salvar',
+        text2: msg,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -237,9 +246,12 @@ export default function Invoice() {
             text2: 'Nota fiscal removida com sucesso.',
           });
           await fetchInvoices(page);
-        } catch (error) {
-          console.error('Erro ao excluir nota fiscal:', error);
-          showAlert('Erro', 'Não foi possível excluir a nota fiscal.');
+        } catch {
+          Toast.show({
+            type: 'error',
+            text1: 'Erro',
+            text2: 'Não foi possível excluir a nota fiscal.',
+          });
         }
       },
       'Excluir'
@@ -259,11 +271,19 @@ export default function Invoice() {
         if (supported) {
           Linking.openURL(fullUrl);
         } else {
-          showAlert('Anexo', `Caminho do arquivo: ${fullUrl}`);
+          Toast.show({
+            type: 'info',
+            text1: 'Anexo',
+            text2: fullUrl,
+          });
         }
       })
       .catch(() => {
-        showAlert('Anexo', `Caminho do arquivo: ${fullUrl}`);
+        Toast.show({
+          type: 'info',
+          text1: 'Anexo',
+          text2: fullUrl,
+        });
       });
   };
 
@@ -546,7 +566,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   yearFilterWrapper: {
-    width: 130,
+    width: 145,
   },
   summaryCard: {
     flexDirection: 'row',

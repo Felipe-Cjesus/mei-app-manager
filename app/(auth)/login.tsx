@@ -6,11 +6,11 @@ import {
     View,
 } from 'react-native';
 
+import Toast from 'react-native-toast-message';
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TextView from '../../src/components/TextView';
-import { showAlert } from '../../src/utils/platform';
 
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -23,18 +23,29 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      return showAlert('Atenção', 'Informe e-mail e senha.');
+    if (!email.trim() || !password) {
+      Toast.show({
+        type: 'error',
+        text1: 'Campos obrigatórios',
+        text2: 'Informe seu e-mail e senha para entrar.',
+      });
+      return;
     }
 
     try {
       setLoading(true);
-      await login(email, password);
+      await login(email.trim(), password);
       router.replace('/');
-    } catch (error) {
-      console.error(error);
-      
-      showAlert('Erro', 'Login inválido. Verifique seus dados.');
+    } catch (error: any) {
+      const apiMsg = error?.response?.data?.message;
+      const isAuthError = error?.response?.status === 401 || error?.response?.status === 422;
+      Toast.show({
+        type: 'error',
+        text1: 'Falha no login',
+        text2: isAuthError
+          ? 'E-mail ou senha inválidos. Verifique seus dados.'
+          : apiMsg || 'Não foi possível conectar ao servidor.',
+      });
     } finally {
       setLoading(false);
     }

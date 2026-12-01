@@ -66,8 +66,7 @@ export default function Notification() {
       const response = await api.get('/alerts' + queryString);
       const data: AlertItem[] = response.data?.data || [];
       setAlerts(data);
-    } catch (error) {
-      console.error('Erro ao buscar notificações:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro',
@@ -93,8 +92,7 @@ export default function Notification() {
       );
 
       await api.put(`/alerts/${id}/read`);
-    } catch (error) {
-      console.error('Erro ao marcar alerta como lido:', error);
+    } catch {
       await fetchAlerts();
     }
   };
@@ -123,8 +121,7 @@ export default function Notification() {
         text1: 'Pronto!',
         text2: 'Todas as notificações foram marcadas como lidas ✅',
       });
-    } catch (error) {
-      console.error('Erro ao marcar todas como lidas:', error);
+    } catch {
       await fetchAlerts();
     }
   };

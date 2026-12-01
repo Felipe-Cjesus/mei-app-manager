@@ -13,10 +13,11 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { useAuth } from '../contexts/AuthContext';
 import { useEnterprise } from '../contexts/EnterpriseContext';
 import colors from '../src/theme/colors';
-import { confirmAction, showAlert } from '../src/utils/platform';
+import { confirmAction } from '../src/utils/platform';
 
 const { width } = Dimensions.get('window');
 const SIDEBAR_WIDTH = Math.min(width * 0.84, 340);
@@ -219,10 +220,11 @@ export default function Sidebar({
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => {
-              showAlert(
-                'Teto Fiscal MEI 2026',
-                'O limite de faturamento anual do MEI é de R$ 81.000,00 (média de R$ 6.750,00/mês). Acompanhe o termômetro na tela inicial para manter seu negócio seguro!'
-              );
+              Toast.show({
+                type: 'info',
+                text1: 'Teto Fiscal MEI 2026',
+                text2: 'Limite de R$ 81.000,00/ano (média de R$ 6.750,00/mês).',
+              });
             }}
             activeOpacity={0.7}
           >

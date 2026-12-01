@@ -81,10 +81,16 @@ export default function EnterprisePickerModal({ visible, onClose }: Props) {
                       <Text style={styles.cnpjText}>
                         CNPJ: {item.company_id}
                       </Text>
-                      {Boolean(item.city) && (
+                      {Boolean(item.city || item.state) && (
                         <Text style={styles.locationText}>
-                          {item.city}
-                          {item.state ? ` - ${item.state}` : ''}
+                          {item.city || ''}
+                          {item.state ? `${item.city ? ' - ' : ''}${item.state}` : ''}
+                        </Text>
+                      )}
+                      {Boolean(item.address) && (
+                        <Text style={styles.locationText}>
+                          {item.address}
+                          {item.number ? `, ${item.number}` : ''}
                         </Text>
                       )}
                     </View>

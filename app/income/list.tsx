@@ -96,8 +96,7 @@ export default function IncomeList() {
         setLastPage(paginated.last_page || 1);
         setTotalCount(paginated.total || 0);
       }
-    } catch (error) {
-      console.error('Erro ao carregar receitas:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro ao carregar',
@@ -159,8 +158,7 @@ export default function IncomeList() {
       setEditModalVisible(false);
       setEditingItem(null);
       fetchIncome(page, formatDateToDatabase(dateFilter), nameFilter);
-    } catch (error) {
-      console.error('Erro ao atualizar receita:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro',
@@ -184,8 +182,7 @@ export default function IncomeList() {
             text2: 'Receita excluída com sucesso ✅',
           });
           fetchIncome(page, formatDateToDatabase(dateFilter), nameFilter);
-        } catch (error) {
-          console.error('Erro ao excluir receita:', error);
+        } catch {
           Toast.show({
             type: 'error',
             text1: 'Erro',

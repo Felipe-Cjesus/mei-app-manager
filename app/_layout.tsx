@@ -60,7 +60,10 @@ export default function RootLayout() {
       <EnterpriseProvider>
         <ResponsiveWebShell>
           <AuthGate />
-          <Toast config={toastConfig} topOffset={Platform.OS === 'ios' ? 56 : 40} />
+          <Toast
+            config={toastConfig}
+            topOffset={Platform.OS === 'ios' ? 56 : Platform.OS === 'web' ? 16 : 40}
+          />
         </ResponsiveWebShell>
       </EnterpriseProvider>
     </AuthProvider>

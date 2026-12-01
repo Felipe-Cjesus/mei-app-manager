@@ -94,8 +94,7 @@ export default function Chart() {
         setMonths(data.months || []);
         setTotal(data.total || null);
       }
-    } catch (error) {
-      console.error('Erro ao carregar dados do relatório:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro',

@@ -1,14 +1,15 @@
-// components/DateInput.tsx
+// src/components/DateInput.tsx
+import Feather from '@expo/vector-icons/Feather';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import {
-    Keyboard,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    useColorScheme,
-    View,
+  Keyboard,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useColorScheme,
+  View,
 } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import colors from '../theme/colors';
@@ -20,23 +21,30 @@ type DateInputProps = {
   placeholder?: string;
 };
 
-export default function DateInput({ label, value, onChange, placeholder = 'Selecionar data' }: DateInputProps) {
+export default function DateInput({
+  label,
+  value,
+  onChange,
+  placeholder = 'Selecionar data',
+}: DateInputProps) {
   const [isPickerVisible, setPickerVisible] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
+  const hasValidDate = Boolean(value && !isNaN(value.getTime()));
+
   const handleConfirm = (date: Date) => {
     Keyboard.dismiss();
     setPickerVisible(false);
     onChange(date);
-    setIsFocused(false); // fecha o foco após seleção
+    setIsFocused(false);
   };
 
   const handleCancel = () => {
     Keyboard.dismiss();
     setPickerVisible(false);
-    setIsFocused(false); // remove o foco se cancelar
+    setIsFocused(false);
   };
 
   return (
@@ -44,24 +52,35 @@ export default function DateInput({ label, value, onChange, placeholder = 'Selec
       {Boolean(label) && <Text style={styles.label}>{label}</Text>}
 
       <TouchableOpacity
+        activeOpacity={0.75}
         style={[
           styles.input,
-          isFocused && { borderColor: colors.primary, borderWidth: 2 },
+          isFocused && styles.inputFocused,
         ]}
         onPress={() => {
-          Keyboard.dismiss(); // fecha qualquer teclado ativo antes de abrir o seletor
+          Keyboard.dismiss();
           setPickerVisible(true);
-          setIsFocused(true); // aplica o foco visual
+          setIsFocused(true);
         }}
       >
-        <Text style={value ? styles.text : styles.placeholder}>
-          {value ? format(value, 'dd/MM/yyyy') : placeholder}
+        <Text
+          style={hasValidDate ? styles.text : styles.placeholder}
+          numberOfLines={1}
+        >
+          {hasValidDate && value ? format(value, 'dd/MM/yyyy') : placeholder}
         </Text>
+        <Feather
+          name="calendar"
+          size={17}
+          color={isFocused ? colors.primary : '#64748b'}
+          style={styles.icon}
+        />
       </TouchableOpacity>
 
       <DateTimePickerModal
         isVisible={isPickerVisible}
         mode="date"
+        date={hasValidDate && value ? value : new Date()}
         onConfirm={handleConfirm}
         onCancel={handleCancel}
         confirmTextIOS="Confirmar"
@@ -84,22 +103,33 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
   },
   input: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    backgroundColor: '#fff',
+    paddingVertical: 11,
+    backgroundColor: colors.background,
+  },
+  inputFocused: {
+    borderColor: colors.primary,
   },
   text: {
-    fontSize: 16,
-    color: '#000',
+    flex: 1,
+    fontSize: 15,
+    color: colors.textPrimary,
   },
   placeholder: {
-    fontSize: 16,
-    color: '#999',
+    flex: 1,
+    fontSize: 15,
+    color: colors.placeholder,
+  },
+  icon: {
+    marginLeft: 8,
   },
 });

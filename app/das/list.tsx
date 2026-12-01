@@ -3,15 +3,15 @@ import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
@@ -122,8 +122,7 @@ export default function DasPaymentList() {
         setLastPage(paginated.last_page || 1);
         setTotalCount(paginated.total || 0);
       }
-    } catch (error) {
-      console.error('Erro ao carregar guias DAS:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro ao carregar',
@@ -187,8 +186,7 @@ export default function DasPaymentList() {
       setEditModalVisible(false);
       setEditingItem(null);
       fetchDasPayment(page, yearFilter, referenceFilter);
-    } catch (error) {
-      console.error('Erro ao atualizar guia DAS:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro',
@@ -212,8 +210,7 @@ export default function DasPaymentList() {
             text2: 'Guia DAS excluída com sucesso ✅',
           });
           fetchDasPayment(page, yearFilter, referenceFilter);
-        } catch (error) {
-          console.error('Erro ao excluir guia DAS:', error);
+        } catch {
           Toast.show({
             type: 'error',
             text1: 'Erro',

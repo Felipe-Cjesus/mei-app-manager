@@ -9,13 +9,13 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 import api from '../../services/api';
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TextView from '../../src/components/TextView';
 import colors from '../../src/theme/colors';
-import { showAlert } from '../../src/utils/platform';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -26,25 +26,45 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
+    if (!name.trim() || !email.trim() || !password) {
+      Toast.show({
+        type: 'error',
+        text1: 'Campos obrigatórios',
+        text2: 'Preencha nome, e-mail e senha.',
+      });
+      return;
+    }
+
     if (password !== confirmation) {
-      showAlert('Erro', 'As senhas não coincidem');
+      Toast.show({
+        type: 'error',
+        text1: 'Senhas divergentes',
+        text2: 'As senhas informadas não coincidem.',
+      });
       return;
     }
 
     try {
       setLoading(true);
       await api.post('/register', {
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
         password,
         password_confirmation: confirmation,
       });
 
-      showAlert('Sucesso', 'Cadastro realizado com sucesso');
+      Toast.show({
+        type: 'success',
+        text1: 'Conta criada!',
+        text2: 'Cadastro realizado com sucesso ✅',
+      });
       router.replace('/');
     } catch (err: any) {
-      console.error(err);
-      showAlert('Erro', err?.response?.data?.message || 'Erro ao cadastrar');
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao cadastrar',
+        text2: err?.response?.data?.message || 'Verifique os dados informados e tente novamente.',
+      });
     } finally {
       setLoading(false);
     }

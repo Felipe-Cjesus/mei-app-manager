@@ -16,7 +16,6 @@ import Header from '../src/components/HeaderSecundary';
 import Input from '../src/components/Input';
 import colors from '../src/theme/colors';
 import { maskCnpj } from '../src/utils/masks';
-import { showAlert } from '../src/utils/platform';
 
 export default function Enterprise() {
   const router = useRouter();
@@ -127,11 +126,14 @@ export default function Enterprise() {
         }
       }
     } catch (error: any) {
-      console.error('Erro ao salvar empresa:', error);
       const errorMsg =
         error?.response?.data?.message ||
         'Não foi possível salvar os dados da empresa. Verifique se o CNPJ é único.';
-      showAlert('Erro ao salvar', errorMsg);
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao salvar',
+        text2: errorMsg,
+      });
     } finally {
       setSubmitting(false);
     }

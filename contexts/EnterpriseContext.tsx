@@ -72,11 +72,8 @@ export const EnterpriseProvider = ({ children }: { children: React.ReactNode }) 
       } else {
         setActiveEnterprise(null);
       }
-    } catch (error: any) {
-      // 404 é esperado quando o usuário ainda não possui nenhuma empresa cadastrada
-      if (error?.response?.status !== 404) {
-        console.error('Erro ao carregar lista de empresas:', error);
-      }
+    } catch {
+      // 404 ou erro temporário de rede
       setEnterprises([]);
       setActiveEnterprise(null);
     } finally {
@@ -88,8 +85,8 @@ export const EnterpriseProvider = ({ children }: { children: React.ReactNode }) 
     try {
       setActiveEnterprise(enterprise);
       await AsyncStorage.setItem(STORAGE_KEY, String(enterprise.id));
-    } catch (error) {
-      console.error('Erro ao salvar empresa ativa:', error);
+    } catch {
+      // ignora erro de persistência local sem exibir tela de erro
     }
   };
 

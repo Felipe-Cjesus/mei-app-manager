@@ -61,8 +61,12 @@ export default function CreateExpense() {
       }
 
       setFile(fileImp);
-    } catch (error) {
-      console.error('Erro ao selecionar arquivo:', error);
+    } catch {
+      Toast.show({
+        type: 'error',
+        text1: 'Erro no anexo',
+        text2: 'Não foi possível selecionar o arquivo.',
+      });
     }
   };
 
@@ -128,7 +132,6 @@ export default function CreateExpense() {
 
       router.push('/expense/list');
     } catch (error: any) {
-      console.error('Erro ao salvar despesa:', error);
       const msg = error?.response?.data?.message || 'Não foi possível salvar a despesa.';
       Toast.show({
         type: 'error',

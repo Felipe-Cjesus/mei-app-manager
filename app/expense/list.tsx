@@ -4,15 +4,15 @@ import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
@@ -23,7 +23,7 @@ import Input from '../../src/components/Input';
 import ToggleType from '../../src/components/ToggleType';
 import colors from '../../src/theme/colors';
 import { currencyToNumber, maskCurrency } from '../../src/utils/masks';
-import { confirmAction, showAlert } from '../../src/utils/platform';
+import { confirmAction } from '../../src/utils/platform';
 
 type ExpenseItem = {
   id: number;
@@ -98,8 +98,7 @@ export default function ExpenseList() {
         setLastPage(paginated.last_page || 1);
         setTotalCount(paginated.total || 0);
       }
-    } catch (error) {
-      console.error('Erro ao carregar despesas:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro ao carregar',
@@ -161,8 +160,7 @@ export default function ExpenseList() {
       setEditModalVisible(false);
       setEditingItem(null);
       fetchExpense(page, formatDateToDatabase(dateFilter), nameFilter);
-    } catch (error) {
-      console.error('Erro ao atualizar despesa:', error);
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Erro',
@@ -186,8 +184,7 @@ export default function ExpenseList() {
             text2: 'Despesa excluída com sucesso ✅',
           });
           fetchExpense(page, formatDateToDatabase(dateFilter), nameFilter);
-        } catch (error) {
-          console.error('Erro ao excluir despesa:', error);
+        } catch {
           Toast.show({
             type: 'error',
             text1: 'Erro',
@@ -211,11 +208,19 @@ export default function ExpenseList() {
         if (supported) {
           Linking.openURL(fullUrl);
         } else {
-          showAlert('Comprovante', `Caminho do arquivo: ${fullUrl}`);
+          Toast.show({
+            type: 'info',
+            text1: 'Comprovante',
+            text2: fullUrl,
+          });
         }
       })
       .catch(() => {
-        showAlert('Comprovante', `Caminho do arquivo: ${fullUrl}`);
+        Toast.show({
+          type: 'info',
+          text1: 'Comprovante',
+          text2: fullUrl,
+        });
       });
   };
 

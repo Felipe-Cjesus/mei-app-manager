@@ -1,7 +1,7 @@
 // components/HeaderSecundary.tsx
 import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import colors from '../theme/colors';
 
 type HeaderProps = {
@@ -56,21 +56,22 @@ export default function Header({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.primary,
-    paddingTop: 54,
-    paddingBottom: 24,
-    paddingHorizontal: 16,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    paddingTop: Platform.OS === 'ios' ? 48 : Platform.OS === 'web' ? 16 : 36,
+    paddingBottom: 16,
+    paddingHorizontal: 18,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 42,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -78,13 +79,13 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
     marginHorizontal: 8,
   },
   placeholder: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
   },
 });

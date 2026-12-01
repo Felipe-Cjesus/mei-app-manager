@@ -12,6 +12,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { useAuth } from '../../contexts/AuthContext';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import api from '../../services/api';
@@ -85,8 +86,14 @@ export default function Home() {
           balance: balance || 0,
         });
       }
-    } catch (error) {
-      console.error('Erro ao buscar resumo:', error);
+    } catch {
+      if (isRefresh) {
+        Toast.show({
+          type: 'error',
+          text1: 'Erro de conexão',
+          text2: 'Não foi possível atualizar o resumo financeiro.',
+        });
+      }
     } finally {
       setRefreshing(false);
     }

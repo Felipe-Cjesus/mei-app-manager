@@ -90,7 +90,6 @@ export default function CreateDas() {
 
       router.push('/das/list');
     } catch (error: any) {
-      console.error('Erro ao enviar dados:', error);
       const msg = error?.response?.data?.message || 'Ocorreu um erro ao salvar a guia.';
       Toast.show({
         type: 'error',

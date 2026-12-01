@@ -1,7 +1,7 @@
 // src/components/Header.tsx
 import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import colors from '../theme/colors';
 import EnterprisePickerModal from './EnterprisePickerModal';
@@ -15,17 +15,13 @@ export default function Header({
   onNotificationPress,
   onSettingsPress,
 }: HeaderProps) {
-  const { activeEnterprise, enterprises } = useEnterprise();
+  const { activeEnterprise } = useEnterprise();
   const [pickerVisible, setPickerVisible] = useState(false);
 
   const companyName = activeEnterprise?.company_name || 'Selecione uma Empresa';
   const companyCnpj = activeEnterprise?.company_id
     ? `CNPJ: ${activeEnterprise.company_id}`
     : 'Toque para selecionar';
-  const state = activeEnterprise?.state || '';
-  const city = activeEnterprise?.city || '';
-  const address = activeEnterprise?.address || '';
-  const number = activeEnterprise?.number || '';
 
   return (
     <View style={styles.container}>
@@ -40,44 +36,21 @@ export default function Header({
               <Text style={styles.title} numberOfLines={1}>
                 {companyName}
               </Text>
-              <Feather name="chevron-down" size={20} color="#fff" style={{ marginLeft: 6 }} />
+              <Feather name="chevron-down" size={18} color="#fff" style={{ marginLeft: 5 }} />
             </View>
-            <Text style={styles.text}>{companyCnpj}</Text>
+            <Text style={styles.text} numberOfLines={1}>{companyCnpj}</Text>
           </View>
         </TouchableOpacity>
 
         <View style={styles.icons}>
-          <TouchableOpacity onPress={onNotificationPress} style={styles.iconButton}>
-            <Feather name="bell" size={22} color="#fff" />
+          <TouchableOpacity onPress={onNotificationPress} style={styles.iconButton} activeOpacity={0.75}>
+            <Feather name="bell" size={20} color="#fff" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={onSettingsPress} style={styles.iconButton}>
-            <Feather name="user" size={22} color="#fff" />
+          <TouchableOpacity onPress={onSettingsPress} style={styles.iconButton} activeOpacity={0.75}>
+            <Feather name="user" size={20} color="#fff" />
           </TouchableOpacity>
         </View>
       </View>
-
-      {Boolean(city || state) && (
-        <Text style={styles.subtext}>
-          {city}
-          {state ? ` - ${state}` : ''}
-        </Text>
-      )}
-      {Boolean(address) && (
-        <Text style={styles.subtext}>
-          {address}
-          {number ? `, ${number}` : ''}
-        </Text>
-      )}
-
-      {enterprises.length > 1 && (
-        <TouchableOpacity
-          style={styles.switchBadge}
-          onPress={() => setPickerVisible(true)}
-        >
-          <Feather name="repeat" size={12} color="#fff" style={{ marginRight: 4 }} />
-          <Text style={styles.switchBadgeText}>Trocar Cliente / Empresa</Text>
-        </TouchableOpacity>
-      )}
 
       <EnterprisePickerModal
         visible={pickerVisible}
@@ -90,17 +63,17 @@ export default function Header({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.primary,
-    paddingTop: 56,
-    paddingBottom: 40,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    paddingTop: Platform.OS === 'ios' ? 48 : Platform.OS === 'web' ? 16 : 36,
+    paddingBottom: 16,
+    paddingHorizontal: 18,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
+    alignItems: 'center',
+    minHeight: 42,
   },
   selectorButton: {
     flex: 1,
@@ -114,44 +87,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
-    maxWidth: '85%',
+    maxWidth: '88%',
   },
   text: {
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.9)',
-    marginTop: 2,
-  },
-  subtext: {
     fontSize: 13,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: 'rgba(255, 255, 255, 0.88)',
     marginTop: 2,
   },
   icons: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
     alignItems: 'center',
   },
   iconButton: {
-    padding: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 20,
-  },
-  switchBadge: {
-    flexDirection: 'row',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    marginTop: 8,
-  },
-  switchBadgeText: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '600',
+    justifyContent: 'center',
   },
 });

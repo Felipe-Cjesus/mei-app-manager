@@ -1,9 +1,7 @@
 // src/components/CustomToast.tsx
 import Feather from '@expo/vector-icons/Feather';
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { ToastConfig } from 'react-native-toast-message';
-
-const { width } = Dimensions.get('window');
 
 interface ToastCardProps {
   type: 'success' | 'error' | 'info';
@@ -34,13 +32,20 @@ const configMap = {
 };
 
 function ToastCard({ type, text1, text2, onPress }: ToastCardProps) {
+  const { width } = useWindowDimensions();
   const current = configMap[type] || configMap.info;
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onPress}
-      style={[styles.card, { borderLeftColor: current.accentColor }]}
+      style={[
+        styles.card,
+        {
+          width: Math.min(width - 32, 420),
+          borderLeftColor: current.accentColor,
+        },
+      ]}
     >
       <View style={[styles.iconWrapper, { backgroundColor: current.iconBg }]}>
         <Feather name={current.icon} size={20} color={current.iconColor} />
@@ -68,7 +73,6 @@ export const toastConfig: ToastConfig = {
 
 const styles = StyleSheet.create({
   card: {
-    width: Math.min(width - 32, 400),
     backgroundColor: '#ffffff',
     borderRadius: 14,
     borderLeftWidth: 5,
