@@ -2,13 +2,13 @@
 import { format } from 'date-fns';
 import { useState } from 'react';
 import {
-  Keyboard,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
+    Keyboard,
+    Platform,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    useColorScheme,
+    View,
 } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import colors from '../theme/colors';
@@ -41,7 +41,7 @@ export default function DateInput({ label, value, onChange, placeholder = 'Selec
 
   return (
     <View style={styles.wrapper}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {Boolean(label) && <Text style={styles.label}>{label}</Text>}
 
       <TouchableOpacity
         style={[

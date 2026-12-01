@@ -7,10 +7,8 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,6 +24,11 @@ import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
 import Input from '../../src/components/Input';
 import colors from '../../src/theme/colors';
+import {
+  appendPickedFileToFormData,
+  confirmAction,
+  showAlert,
+} from '../../src/utils/platform';
 
 type InvoiceItem = {
   id: number;
@@ -138,7 +141,7 @@ export default function Invoice() {
       const picked = result.assets[0];
 
       if (picked.size && picked.size > 2 * 1024 * 1024) {
-        Alert.alert('Arquivo muito grande', 'O documento deve ter no máximo 2MB.');
+        showAlert('Arquivo muito grande', 'O documento deve ter no máximo 2MB.');
         return;
       }
 
@@ -190,11 +193,7 @@ export default function Invoice() {
       formData.append('enterprise_id', String(activeEnterprise.id));
 
       if (file) {
-        formData.append('file', {
-          uri: Platform.OS === 'ios' ? file.uri.replace('file://', '') : file.uri,
-          name: file.name,
-          type: file.mimeType || 'application/octet-stream',
-        } as any);
+        await appendPickedFileToFormData(formData, 'file', file);
       }
 
       await api.post('/invoices', formData, {
@@ -219,37 +218,31 @@ export default function Invoice() {
     } catch (error: any) {
       console.error('Erro ao salvar nota fiscal:', error);
       const msg = error?.response?.data?.message || 'Erro ao cadastrar a nota fiscal.';
-      Alert.alert('Erro ao salvar', msg);
+      showAlert('Erro ao salvar', msg);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteInvoice = (item: InvoiceItem) => {
-    Alert.alert(
+    confirmAction(
       'Excluir Nota Fiscal',
       `Tem certeza que deseja excluir a nota fiscal nº ${item.number}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.delete(`/invoices/${item.id}`);
-              Toast.show({
-                type: 'success',
-                text1: 'Excluída!',
-                text2: 'Nota fiscal removida com sucesso.',
-              });
-              await fetchInvoices(page);
-            } catch (error) {
-              console.error('Erro ao excluir nota fiscal:', error);
-              Alert.alert('Erro', 'Não foi possível excluir a nota fiscal.');
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.delete(`/invoices/${item.id}`);
+          Toast.show({
+            type: 'success',
+            text1: 'Excluída!',
+            text2: 'Nota fiscal removida com sucesso.',
+          });
+          await fetchInvoices(page);
+        } catch (error) {
+          console.error('Erro ao excluir nota fiscal:', error);
+          showAlert('Erro', 'Não foi possível excluir a nota fiscal.');
+        }
+      },
+      'Excluir'
     );
   };
 
@@ -266,11 +259,11 @@ export default function Invoice() {
         if (supported) {
           Linking.openURL(fullUrl);
         } else {
-          Alert.alert('Anexo', `Caminho do arquivo: ${fullUrl}`);
+          showAlert('Anexo', `Caminho do arquivo: ${fullUrl}`);
         }
       })
       .catch(() => {
-        Alert.alert('Anexo', `Caminho do arquivo: ${fullUrl}`);
+        showAlert('Anexo', `Caminho do arquivo: ${fullUrl}`);
       });
   };
 
@@ -714,6 +707,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
     backgroundColor: '#fff',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,

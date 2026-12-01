@@ -5,7 +5,6 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
-    Alert,
     FlatList,
     Modal,
     Pressable,
@@ -24,6 +23,7 @@ import Input from '../../src/components/Input';
 import ToggleType from '../../src/components/ToggleType';
 import colors from '../../src/theme/colors';
 import { currencyToNumber, maskCurrency } from '../../src/utils/masks';
+import { confirmAction, showAlert } from '../../src/utils/platform';
 
 type ExpenseItem = {
   id: number;
@@ -174,34 +174,28 @@ export default function ExpenseList() {
   };
 
   const handleDelete = (id: number) => {
-    Alert.alert(
+    confirmAction(
       'Excluir Despesa',
       'Tem certeza de que deseja excluir este lançamento de despesa?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.delete(`/expenses/${id}`);
-              Toast.show({
-                type: 'success',
-                text1: 'Excluído!',
-                text2: 'Despesa excluída com sucesso ✅',
-              });
-              fetchExpense(page, formatDateToDatabase(dateFilter), nameFilter);
-            } catch (error) {
-              console.error('Erro ao excluir despesa:', error);
-              Toast.show({
-                type: 'error',
-                text1: 'Erro',
-                text2: 'Não foi possível excluir a despesa.',
-              });
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.delete(`/expenses/${id}`);
+          Toast.show({
+            type: 'success',
+            text1: 'Excluído!',
+            text2: 'Despesa excluída com sucesso ✅',
+          });
+          fetchExpense(page, formatDateToDatabase(dateFilter), nameFilter);
+        } catch (error) {
+          console.error('Erro ao excluir despesa:', error);
+          Toast.show({
+            type: 'error',
+            text1: 'Erro',
+            text2: 'Não foi possível excluir a despesa.',
+          });
+        }
+      },
+      'Excluir'
     );
   };
 
@@ -217,11 +211,11 @@ export default function ExpenseList() {
         if (supported) {
           Linking.openURL(fullUrl);
         } else {
-          Alert.alert('Comprovante', `Caminho do arquivo: ${fullUrl}`);
+          showAlert('Comprovante', `Caminho do arquivo: ${fullUrl}`);
         }
       })
       .catch(() => {
-        Alert.alert('Comprovante', `Caminho do arquivo: ${fullUrl}`);
+        showAlert('Comprovante', `Caminho do arquivo: ${fullUrl}`);
       });
   };
 
@@ -381,7 +375,7 @@ export default function ExpenseList() {
                     </View>
 
                     <View style={styles.footerRight}>
-                      {item.document_path && (
+                      {Boolean(item.document_path) && (
                         <TouchableOpacity
                           style={styles.attachmentButton}
                           onPress={() => handleOpenAttachment(item.document_path!)}
@@ -835,6 +829,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
+    maxWidth: 480,
     maxHeight: '85%',
     backgroundColor: '#ffffff',
     borderRadius: 20,

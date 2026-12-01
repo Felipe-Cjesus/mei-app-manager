@@ -19,7 +19,13 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "MEI Manager",
+      "shortName": "MEI Manager",
+      "lang": "pt-BR",
+      "display": "standalone",
+      "themeColor": "#2979FF",
+      "backgroundColor": "#ffffff"
     },
     "plugins": [
       "expo-router",

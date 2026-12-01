@@ -1,12 +1,11 @@
 import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
@@ -181,7 +180,7 @@ export default function Finance() {
               activeOpacity={0.7}
               onPress={() => handleAction('/das/list', false)}
             >
-              <Feather name="calendar" size={16} color="#1d4ed8" style={{ marginRight: 6 }} />
+              <Feather name="list" size={16} color="#1d4ed8" style={{ marginRight: 6 }} />
               <Text style={[styles.secondaryActionText, { color: '#1d4ed8' }]}>Listar</Text>
             </TouchableOpacity>
           </View>

@@ -3,20 +3,19 @@ import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
-  Image,
-  Keyboard,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
+    Image,
+    ScrollView,
+    StyleSheet,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import api from '../../services/api';
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
+import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TextView from '../../src/components/TextView';
 import colors from '../../src/theme/colors';
+import { showAlert } from '../../src/utils/platform';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -28,7 +27,7 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (password !== confirmation) {
-      Alert.alert('Erro', 'As senhas não coincidem');
+      showAlert('Erro', 'As senhas não coincidem');
       return;
     }
 
@@ -41,11 +40,11 @@ export default function RegisterScreen() {
         password_confirmation: confirmation,
       });
 
-      Alert.alert('Sucesso', 'Cadastro realizado com sucesso');
+      showAlert('Sucesso', 'Cadastro realizado com sucesso');
       router.replace('/');
     } catch (err: any) {
       console.error(err);
-      Alert.alert('Erro', err?.response?.data?.message || 'Erro ao cadastrar');
+      showAlert('Erro', err?.response?.data?.message || 'Erro ao cadastrar');
     } finally {
       setLoading(false);
     }
@@ -62,7 +61,7 @@ export default function RegisterScreen() {
         <Feather name="arrow-left" size={24} color={colors.primary} />
       </TouchableOpacity>
 
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <KeyboardDismissWrapper>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -118,7 +117,7 @@ export default function RegisterScreen() {
             </TextView>
           </TouchableOpacity>
         </ScrollView>
-      </TouchableWithoutFeedback>
+      </KeyboardDismissWrapper>
     </View>
   );
 }

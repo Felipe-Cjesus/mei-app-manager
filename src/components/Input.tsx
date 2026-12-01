@@ -20,7 +20,7 @@ export default function Input({ label, value, onChangeText, ...rest }: InputProp
 
   return (
     <View style={styles.wrapper}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {Boolean(label) && <Text style={styles.label}>{label}</Text>}
       <TextInput
         style={[
           styles.input,

@@ -1,13 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { EnterpriseItem, useEnterprise } from '../contexts/EnterpriseContext';
@@ -17,6 +16,7 @@ import Header from '../src/components/HeaderSecundary';
 import Input from '../src/components/Input';
 import colors from '../src/theme/colors';
 import { maskCnpj } from '../src/utils/masks';
+import { showAlert } from '../src/utils/platform';
 
 export default function Enterprise() {
   const router = useRouter();
@@ -131,7 +131,7 @@ export default function Enterprise() {
       const errorMsg =
         error?.response?.data?.message ||
         'Não foi possível salvar os dados da empresa. Verifique se o CNPJ é único.';
-      Alert.alert('Erro ao salvar', errorMsg);
+      showAlert('Erro ao salvar', errorMsg);
     } finally {
       setSubmitting(false);
     }
@@ -195,7 +195,7 @@ export default function Enterprise() {
                       </View>
 
                       <Text style={styles.cardCnpj}>CNPJ: {item.company_id}</Text>
-                      {item.city && (
+                      {Boolean(item.city) && (
                         <Text style={styles.cardCity}>
                           {item.city}
                           {item.state ? ` - ${item.state}` : ''}
@@ -234,7 +234,7 @@ export default function Enterprise() {
               <Text style={styles.formStatusTitle}>
                 {editingId ? 'Editando Dados da Empresa' : 'Cadastrar Nova Empresa / Cliente'}
               </Text>
-              {editingId && (
+              {Boolean(editingId) && (
                 <Text style={styles.formStatusSubtitle}>
                   {'Atualize os dados e clique em "Salvar Alterações".'}
                 </Text>

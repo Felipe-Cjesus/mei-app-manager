@@ -1,6 +1,6 @@
 // src/components/Header.tsx
 import Feather from '@expo/vector-icons/Feather';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import colors from '../theme/colors';
@@ -56,13 +56,13 @@ export default function Header({
         </View>
       </View>
 
-      {(city || state) && (
+      {Boolean(city || state) && (
         <Text style={styles.subtext}>
           {city}
           {state ? ` - ${state}` : ''}
         </Text>
       )}
-      {address && (
+      {Boolean(address) && (
         <Text style={styles.subtext}>
           {address}
           {number ? `, ${number}` : ''}

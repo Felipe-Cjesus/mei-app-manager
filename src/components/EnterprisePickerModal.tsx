@@ -1,7 +1,6 @@
 // src/components/EnterprisePickerModal.tsx
 import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
     FlatList,
     Modal,
@@ -82,7 +81,7 @@ export default function EnterprisePickerModal({ visible, onClose }: Props) {
                       <Text style={styles.cnpjText}>
                         CNPJ: {item.company_id}
                       </Text>
-                      {item.city && (
+                      {Boolean(item.city) && (
                         <Text style={styles.locationText}>
                           {item.city}
                           {item.state ? ` - ${item.state}` : ''}
@@ -130,6 +129,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
+    maxWidth: 480,
     maxHeight: '75%',
     backgroundColor: '#fff',
     borderRadius: 16,

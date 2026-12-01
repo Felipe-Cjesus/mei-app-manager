@@ -1,7 +1,11 @@
 // contexts/AuthContext.tsx
-import * as SecureStore from 'expo-secure-store';
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../services/api';
+import {
+    deleteStorageItem,
+    getStorageItem,
+    setStorageItem,
+} from '../src/utils/storage';
 
 type User = {
   id: number;
@@ -33,8 +37,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     // Armazenar token e user como string
-    await SecureStore.setItemAsync('token', String(token));
-    await SecureStore.setItemAsync('user', JSON.stringify(user));
+    await setStorageItem('token', String(token));
+    await setStorageItem('user', JSON.stringify(user));
 
     // Definir header global e estado
     api.defaults.headers.Authorization = `Bearer ${token}`;
@@ -42,16 +46,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   async function logout() {
-    await SecureStore.deleteItemAsync('token');
-    await SecureStore.deleteItemAsync('user');
+    await deleteStorageItem('token');
+    await deleteStorageItem('user');
+    delete api.defaults.headers.Authorization;
     console.log('🔍 LOGOUT');
     setUser(null);
     // router.replace('/login');
   }
 
   async function loadUser() {
-    const token = await SecureStore.getItemAsync('token');
-    const storedUser = await SecureStore.getItemAsync('user');
+    const token = await getStorageItem('token');
+    const storedUser = await getStorageItem('user');
 
     if (token && storedUser) {
       api.defaults.headers.Authorization = `Bearer ${token}`;

@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
-    Alert,
     FlatList,
     Modal,
     Pressable,
@@ -23,6 +22,7 @@ import Input from '../../src/components/Input';
 import ToggleRecebido from '../../src/components/ToggleRecebido';
 import colors from '../../src/theme/colors';
 import { currencyToNumber, maskCurrency } from '../../src/utils/masks';
+import { confirmAction } from '../../src/utils/platform';
 
 type IncomeItem = {
   id: number;
@@ -172,34 +172,28 @@ export default function IncomeList() {
   };
 
   const handleDelete = (id: number) => {
-    Alert.alert(
+    confirmAction(
       'Excluir Receita',
       'Tem certeza de que deseja excluir este lançamento de receita?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.delete(`/incomes/${id}`);
-              Toast.show({
-                type: 'success',
-                text1: 'Excluído!',
-                text2: 'Receita excluída com sucesso ✅',
-              });
-              fetchIncome(page, formatDateToDatabase(dateFilter), nameFilter);
-            } catch (error) {
-              console.error('Erro ao excluir receita:', error);
-              Toast.show({
-                type: 'error',
-                text1: 'Erro',
-                text2: 'Não foi possível excluir a receita.',
-              });
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.delete(`/incomes/${id}`);
+          Toast.show({
+            type: 'success',
+            text1: 'Excluído!',
+            text2: 'Receita excluída com sucesso ✅',
+          });
+          fetchIncome(page, formatDateToDatabase(dateFilter), nameFilter);
+        } catch (error) {
+          console.error('Erro ao excluir receita:', error);
+          Toast.show({
+            type: 'error',
+            text1: 'Erro',
+            text2: 'Não foi possível excluir a receita.',
+          });
+        }
+      },
+      'Excluir'
     );
   };
 
@@ -795,6 +789,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
+    maxWidth: 480,
     maxHeight: '85%',
     backgroundColor: '#ffffff',
     borderRadius: 20,

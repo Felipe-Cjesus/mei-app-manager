@@ -1,0 +1,27 @@
+{
+  "name": "MEI Manager - Gestão Financeira",
+  "short_name": "MEI Manager",
+  "description": "Aplicativo de gestão financeira e fiscal para Microempreendedores Individuais (MEI).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#2979FF",
+  "background_color": "#ffffff",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

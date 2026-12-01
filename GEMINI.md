@@ -117,6 +117,10 @@ Concluímos integralmente a **Fase 1** (Correções de Inconsistências Crítica
 5. **Obrigatoriedade de Empresa em Ambos os Lados (Backend e Frontend)**:
    * *Decisão*: Validar estritamente o vínculo de empresa (`enterprise_id`) tanto no backend Laravel quanto no aplicativo React Native.
    * *Motivo*: O backend atua como autoridade máxima de segurança e integridade referencial do banco de dados (Single Source of Truth), impedindo registros órfãos com `enterprise_id = NULL` que quebrariam os alertas do MEI e os cálculos do termômetro de faturamento. O frontend fornece uma experiência de usuário (UX) excelente e proativa, bloqueando o envio antes da chamada de rede, exibindo banners de aviso com botão de ação rápida para cadastrar empresa e chips visuais informando a qual CNPJ o lançamento pertence.
+6. **Distribuição Multiplataforma via Expo Web + PWA (Caminho 1)**:
+   * *Decisão*: Adaptar a base atual em Expo/React Native (`react-native-web`) para rodar no navegador como **Web App / PWA (Progressive Web App)** em dispositivos móveis (iOS/Android) e desktop, sem reescrever o projeto do zero.
+   * *Motivo*: Eliminar a dependência e burocracia da App Store da Apple (conta paga e revisões de publicação), permitindo instalação direta pela opção *"Adicionar à Tela de Início"* no Safari/Chrome, além de acesso completo pelo navegador no computador aproveitando 100% das telas e componentes já construídos.
+   * *Estratégia Visual*: Iniciar pelo **Nível 1** (shell centralizado com `maxWidth` em telas largas no layout raiz, sem alterar estilos internos das telas), podendo evoluir posteriormente para o **Nível 2** (menu lateral fixo e grids em múltiplas colunas no desktop).
 
 ---
 
@@ -161,4 +165,26 @@ Lista priorizada para as próximas sessões:
   - Configurar `.env` com `EXPO_PUBLIC_API_URL` apontando para a API no Render.
   - Configurar `eas.json` para compilar APKs de homologação via EAS Build.
   - Implementar chamada a `POST /logout` para revogar token no Sanctum ao deslogar.
+
+### 📌 Fase 5: Migração e Compatibilidade Web + PWA (Implementada — Nível 1 ✅)
+Objetivo: Permitir acesso pelo navegador no desktop e instalação via PWA no iOS/Android sem depender das lojas de aplicativos, mantendo o código atual do projeto.
+
+- [x] **1. Armazenamento de Sessão Compatível com Web (`src/utils/storage.ts` e `contexts/AuthContext.tsx`)**:
+  - Criado adaptador multiplataforma (`getStorageItem`, `setStorageItem`, `deleteStorageItem`) utilizando `localStorage` na Web (com guarda para SSR/export estático) e `expo-secure-store` no iOS/Android.
+- [x] **2. Seletor de Data Compatível com Web (`src/components/DateInput.web.tsx`)**:
+  - Criada implementação específica `.web.tsx` renderizando `<input type="date" />` estilizado seguindo o design system do app e evitando bundling do `DateTimePickerModal` nativo na Web.
+- [x] **3. Upload Multipart de Arquivos e Alertas na Web (`src/utils/platform.ts`, `app/expense/create.tsx`, `app/(tabs)/Invoice.tsx`)**:
+  - Criado helper `appendPickedFileToFormData` enviando `file.file` (ou blob via `fetch`) na Web e `{ uri, name, type }` no nativo.
+  - Criados helpers `showAlert` e `confirmAction` (`window.alert` / `window.confirm` na Web e `Alert.alert` no nativo) aplicados em todas as telas de confirmação/exclusão (`list.tsx`, `Invoice.tsx`, `Account.tsx`, `Sidebar.tsx`, `Enterprise.tsx`, `login.tsx`, `register.tsx`).
+- [x] **4. Tratamento de Foco e Teclado no Desktop (`src/components/KeyboardDismissWrapper.tsx`)**:
+  - Criado wrapper condicional que aplica `TouchableWithoutFeedback` + `Keyboard.dismiss` no nativo e retorna os filhos diretamente na Web (`Platform.OS === 'web'`) nos formulários (`income/create.tsx`, `expense/create.tsx`, `das/create.tsx`, `login.tsx`, `register.tsx`).
+- [x] **5. Responsividade Desktop — Nível 1 (`app/_layout.tsx` e ajustes visuais)**:
+  - Adicionado `ResponsiveWebShell` com `useWindowDimensions()` centralizando o app em container `maxWidth: 540` sobre fundo `#e2e8f0` em telas largas (`width > 768`), mantendo 100% da largura no mobile.
+  - Ajustados `maxWidth` em modais (`EnterprisePickerModal.tsx`, `Invoice.tsx`, `income/list.tsx`, `expense/list.tsx`, `das/list.tsx`), grid de KPIs em `app/(tabs)/Chart.tsx` (`width: '48%'`) e `useNativeDriver: Platform.OS !== 'web'` em `BottomTabBar.tsx` e `Sidebar.tsx`.
+- [x] **6. Configuração de PWA e Build Estático (`app.json`, `app/+html.tsx`, `public/manifest.json`)**:
+  - Configurados metadados PWA no `app.json`, criado `app/+html.tsx` com tags `apple-mobile-web-app-capable`, `theme-color` e `<ScrollViewStyleReset />`, e adicionados `public/manifest.json` e `public/icon.png`.
+  - Validado `config/cors.php` no backend Laravel (`allowed_origins => ['*']`) e gerado build estático com sucesso via `npx expo export --platform web` em `dist/`.
+- [ ] **7. Publicação Online (Deploy Web)**:
+  - Publicar a pasta `dist/` (ou conectar repositório) em hospedagem gratuita (Vercel, Netlify ou Cloudflare Pages) apontando `EXPO_PUBLIC_API_URL` para a API em produção.
+
 

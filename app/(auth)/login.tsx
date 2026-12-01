@@ -1,17 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
-  Image,
-  Keyboard,
-  StyleSheet,
-  TouchableWithoutFeedback,
-  View,
+    Image,
+    StyleSheet,
+    View,
 } from 'react-native';
 
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
+import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TextView from '../../src/components/TextView';
+import { showAlert } from '../../src/utils/platform';
 
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -25,27 +24,24 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      return Alert.alert('Atenção', 'Informe e-mail e senha.');
+      return showAlert('Atenção', 'Informe e-mail e senha.');
     }
 
     try {
-        console.log('🟢 EMAIL', email);
-        console.log('🟢 SENHA', password);
-
       setLoading(true);
       await login(email, password);
       router.replace('/');
     } catch (error) {
       console.error(error);
       
-      Alert.alert('Erro', 'Login inválido. Verifique seus dados.');
+      showAlert('Erro', 'Login inválido. Verifique seus dados.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+    <KeyboardDismissWrapper>
       <View style={styles.container}>
         <Image
           source={require('../../assets/images/mei-manager-logo.png')}
@@ -86,7 +82,7 @@ export default function LoginScreen() {
           style={{ marginTop: 12 }}
         />
       </View>
-    </TouchableWithoutFeedback>
+    </KeyboardDismissWrapper>
   );
 }
 

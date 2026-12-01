@@ -3,20 +3,20 @@ import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import {
-  Alert,
-  Animated,
-  Dimensions,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Animated,
+    Dimensions,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useEnterprise } from '../contexts/EnterpriseContext';
 import colors from '../src/theme/colors';
+import { confirmAction, showAlert } from '../src/utils/platform';
 
 const { width } = Dimensions.get('window');
 const SIDEBAR_WIDTH = Math.min(width * 0.84, 340);
@@ -46,18 +46,19 @@ export default function Sidebar({
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    const useNative = Platform.OS !== 'web';
     if (visible) {
       Animated.parallel([
         Animated.spring(slideAnim, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: useNative,
           friction: 9,
           tension: 65,
         }),
         Animated.timing(opacityAnim, {
           toValue: 1,
           duration: 250,
-          useNativeDriver: true,
+          useNativeDriver: useNative,
         }),
       ]).start();
     } else {
@@ -65,12 +66,12 @@ export default function Sidebar({
         Animated.timing(slideAnim, {
           toValue: SIDEBAR_WIDTH,
           duration: 220,
-          useNativeDriver: true,
+          useNativeDriver: useNative,
         }),
         Animated.timing(opacityAnim, {
           toValue: 0,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: useNative,
         }),
       ]).start();
     }
@@ -84,17 +85,11 @@ export default function Sidebar({
   };
 
   const handleLogoutPress = () => {
-    Alert.alert(
+    confirmAction(
       'Encerrar Sessão',
       'Deseja realmente sair da sua conta?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Sair',
-          style: 'destructive',
-          onPress: onLogout,
-        },
-      ]
+      onLogout,
+      'Sair'
     );
   };
 
@@ -224,7 +219,7 @@ export default function Sidebar({
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => {
-              Alert.alert(
+              showAlert(
                 'Teto Fiscal MEI 2026',
                 'O limite de faturamento anual do MEI é de R$ 81.000,00 (média de R$ 6.750,00/mês). Acompanhe o termômetro na tela inicial para manter seu negócio seguro!'
               );

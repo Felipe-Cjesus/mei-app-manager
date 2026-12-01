@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
-    Dimensions,
     RefreshControl,
     ScrollView,
     StyleSheet,
@@ -53,8 +52,6 @@ const MONTH_NAMES = [
   'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
   'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'
 ];
-
-const screenWidth = Dimensions.get('window').width;
 
 export default function Chart() {
   const router = useRouter();
@@ -455,11 +452,12 @@ const styles = StyleSheet.create({
   kpiGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'space-between',
     gap: 10,
     marginBottom: 14,
   },
   kpiCard: {
-    width: (screenWidth - 42) / 2,
+    width: '48%',
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 12,

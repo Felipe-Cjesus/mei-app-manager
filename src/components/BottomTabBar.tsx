@@ -1,4 +1,4 @@
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import colors from '../theme/colors';
 
 interface CustomTabBarProps {
@@ -64,7 +64,7 @@ export default function CustomTabBar({
         Animated.timing(scale, {
           toValue: isFocused ? 1.2 : 1,
           duration: 300,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }).start();
 
         return (

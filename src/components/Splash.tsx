@@ -1,9 +1,5 @@
 // src/components/Splash.tsx
-import React from 'react';
-import { Dimensions, Image, StyleSheet, View } from 'react-native';
-
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+import { Image, StyleSheet, View } from 'react-native';
 
 export default function Splash() {
   return (
@@ -21,14 +17,15 @@ export default function Splash() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     backgroundColor: '#f5f6fa',
     justifyContent: 'center',
     alignItems: 'center',
   },
   logo: {
-    width: windowWidth,
-    height: windowHeight,
-    marginBottom: 20,
+    width: '100%',
+    height: '100%',
   },
   title: {
     fontSize: 28,

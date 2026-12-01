@@ -2,18 +2,18 @@
 import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
 import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useEnterprise } from '../contexts/EnterpriseContext';
 import Button from '../src/components/Button';
 import Header from '../src/components/HeaderSecundary';
 import colors from '../src/theme/colors';
+import { confirmAction } from '../src/utils/platform';
 
 export default function Account() {
   const { user, logout } = useAuth();
@@ -21,20 +21,14 @@ export default function Account() {
   const router = useRouter();
 
   const handleLogoutConfirm = () => {
-    Alert.alert(
+    confirmAction(
       'Encerrar Sessão',
       'Deseja realmente sair da sua conta?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Sair',
-          style: 'destructive',
-          onPress: async () => {
-            await logout();
-            router.replace('/(auth)/login');
-          },
-        },
-      ]
+      async () => {
+        await logout();
+        router.replace('/(auth)/login');
+      },
+      'Sair'
     );
   };
 
@@ -83,9 +77,9 @@ export default function Account() {
               <Text style={styles.enterpriseCnpj}>
                 {activeEnterprise?.company_id ? `CNPJ: ${activeEnterprise.company_id}` : 'Toque em Gerenciar para cadastrar'}
               </Text>
-              {activeEnterprise?.city && (
+              {Boolean(activeEnterprise?.city) && (
                 <Text style={styles.enterpriseLocation}>
-                  {activeEnterprise.city} {activeEnterprise.state ? `- ${activeEnterprise.state}` : ''}
+                  {activeEnterprise?.city} {activeEnterprise?.state ? `- ${activeEnterprise.state}` : ''}
                 </Text>
               )}
             </View>

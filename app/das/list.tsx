@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
-    Alert,
     FlatList,
     Modal,
     Pressable,
@@ -23,6 +22,7 @@ import Input from '../../src/components/Input';
 import TogglePaymentStatus, { StatusType } from '../../src/components/TogglePaymentStatus';
 import colors from '../../src/theme/colors';
 import { currencyToNumber, maskCurrency, maskReference } from '../../src/utils/masks';
+import { confirmAction } from '../../src/utils/platform';
 
 type DasPaymentItem = {
   id: number;
@@ -200,34 +200,28 @@ export default function DasPaymentList() {
   };
 
   const handleDelete = (id: number) => {
-    Alert.alert(
+    confirmAction(
       'Excluir Guia DAS',
       'Tem certeza de que deseja excluir esta guia DAS?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.delete(`/das-payments/${id}`);
-              Toast.show({
-                type: 'success',
-                text1: 'Excluído!',
-                text2: 'Guia DAS excluída com sucesso ✅',
-              });
-              fetchDasPayment(page, yearFilter, referenceFilter);
-            } catch (error) {
-              console.error('Erro ao excluir guia DAS:', error);
-              Toast.show({
-                type: 'error',
-                text1: 'Erro',
-                text2: 'Não foi possível excluir a guia DAS.',
-              });
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.delete(`/das-payments/${id}`);
+          Toast.show({
+            type: 'success',
+            text1: 'Excluído!',
+            text2: 'Guia DAS excluída com sucesso ✅',
+          });
+          fetchDasPayment(page, yearFilter, referenceFilter);
+        } catch (error) {
+          console.error('Erro ao excluir guia DAS:', error);
+          Toast.show({
+            type: 'error',
+            text1: 'Erro',
+            text2: 'Não foi possível excluir a guia DAS.',
+          });
+        }
+      },
+      'Excluir'
     );
   };
 
@@ -395,9 +389,9 @@ export default function DasPaymentList() {
                         <Text style={styles.dueDateText}>
                           Vencimento: {new Date(item.due_date).toLocaleDateString('pt-BR')}
                         </Text>
-                        {item.payment_date && (
+                        {Boolean(item.payment_date) && (
                           <Text style={styles.paymentDateText}>
-                            Pago em: {new Date(item.payment_date).toLocaleDateString('pt-BR')}
+                            Pago em: {item.payment_date ? new Date(item.payment_date).toLocaleDateString('pt-BR') : ''}
                           </Text>
                         )}
                       </View>
@@ -833,6 +827,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
+    maxWidth: 480,
     maxHeight: '85%',
     backgroundColor: '#ffffff',
     borderRadius: 20,

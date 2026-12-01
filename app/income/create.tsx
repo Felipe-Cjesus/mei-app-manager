@@ -4,12 +4,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
     ActivityIndicator,
-    Keyboard,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
-    TouchableWithoutFeedback,
     View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -18,6 +16,7 @@ import api from '../../services/api';
 import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
 import Input from '../../src/components/Input';
+import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import ToggleRecebido from '../../src/components/ToggleRecebido';
 import { currencyToNumber, maskCurrency } from '../../src/utils/masks';
 
@@ -111,7 +110,7 @@ export default function CreateIncome() {
   return (
     <View style={styles.container}>
       <Header title={pageTitle} showBackButton onBack={() => router.push('/Finance')} />
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <KeyboardDismissWrapper>
         <ScrollView
           style={styles.content}
           contentContainerStyle={styles.scrollContent}
@@ -205,7 +204,7 @@ export default function CreateIncome() {
             </TouchableOpacity>
           </View>
         </ScrollView>
-      </TouchableWithoutFeedback>
+      </KeyboardDismissWrapper>
     </View>
   );
 }
