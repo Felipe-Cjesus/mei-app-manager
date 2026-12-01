@@ -4,12 +4,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import Header from '../../src/components/HeaderSecundary';
+import HoverPressable from '../../src/components/HoverPressable';
 import colors from '../../src/theme/colors';
 
 export default function Finance() {
@@ -51,18 +51,19 @@ export default function Finance() {
                 Cadastre ou selecione uma empresa para habilitar os lançamentos financeiros.
               </Text>
             </View>
-            <TouchableOpacity
+            <HoverPressable
               style={styles.warningButton}
-              activeOpacity={0.8}
+              hoverStyle={{ backgroundColor: '#d97706' }}
               onPress={() => router.push('/Enterprise')}
             >
               <Text style={styles.warningButtonText}>Cadastrar</Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         ) : (
-          <TouchableOpacity
+          <HoverPressable
             style={styles.enterpriseCard}
-            activeOpacity={0.8}
+            hoverStyle={{ borderColor: '#bfdbfe', backgroundColor: '#f8fafc' }}
+            hoverScale={1.01}
             onPress={() => router.push('/Enterprise')}
           >
             <View style={styles.enterpriseIconBox}>
@@ -78,7 +79,7 @@ export default function Finance() {
               </Text>
             </View>
             <Feather name="chevron-right" size={18} color="#94a3b8" />
-          </TouchableOpacity>
+          </HoverPressable>
         )}
 
         {/* Módulo de Receitas */}
@@ -96,23 +97,25 @@ export default function Finance() {
           </View>
 
           <View style={styles.actionRow}>
-            <TouchableOpacity
+            <HoverPressable
+              wrapperStyle={{ flex: 1.3 }}
               style={[styles.primaryActionBtn, { backgroundColor: '#10b981' }]}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#059669' }}
               onPress={() => handleAction('/income/create', true)}
             >
               <Feather name="plus-circle" size={17} color="#fff" style={{ marginRight: 6 }} />
               <Text style={styles.primaryActionText}>Nova Receita</Text>
-            </TouchableOpacity>
+            </HoverPressable>
 
-            <TouchableOpacity
+            <HoverPressable
+              wrapperStyle={{ flex: 1 }}
               style={[styles.secondaryActionBtn, { borderColor: '#a7f3d0' }]}
-              activeOpacity={0.7}
+              hoverStyle={{ backgroundColor: '#ecfdf5', borderColor: '#10b981' }}
               onPress={() => handleAction('/income/list', false)}
             >
               <Feather name="list" size={16} color="#059669" style={{ marginRight: 6 }} />
               <Text style={[styles.secondaryActionText, { color: '#059669' }]}>Listar</Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </View>
 
@@ -131,23 +134,25 @@ export default function Finance() {
           </View>
 
           <View style={styles.actionRow}>
-            <TouchableOpacity
+            <HoverPressable
+              wrapperStyle={{ flex: 1.3 }}
               style={[styles.primaryActionBtn, { backgroundColor: '#f97316' }]}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#ea580c' }}
               onPress={() => handleAction('/expense/create', true)}
             >
               <Feather name="plus-circle" size={17} color="#fff" style={{ marginRight: 6 }} />
               <Text style={styles.primaryActionText}>Nova Despesa</Text>
-            </TouchableOpacity>
+            </HoverPressable>
 
-            <TouchableOpacity
+            <HoverPressable
+              wrapperStyle={{ flex: 1 }}
               style={[styles.secondaryActionBtn, { borderColor: '#fed7aa' }]}
-              activeOpacity={0.7}
+              hoverStyle={{ backgroundColor: '#fff7ed', borderColor: '#f97316' }}
               onPress={() => handleAction('/expense/list', false)}
             >
               <Feather name="list" size={16} color="#c2410c" style={{ marginRight: 6 }} />
               <Text style={[styles.secondaryActionText, { color: '#c2410c' }]}>Listar</Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </View>
 
@@ -166,23 +171,25 @@ export default function Finance() {
           </View>
 
           <View style={styles.actionRow}>
-            <TouchableOpacity
+            <HoverPressable
+              wrapperStyle={{ flex: 1.3 }}
               style={[styles.primaryActionBtn, { backgroundColor: '#2563eb' }]}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#1d4ed8' }}
               onPress={() => handleAction('/das/create', true)}
             >
               <Feather name="plus-circle" size={17} color="#fff" style={{ marginRight: 6 }} />
               <Text style={styles.primaryActionText}>Registrar DAS</Text>
-            </TouchableOpacity>
+            </HoverPressable>
 
-            <TouchableOpacity
+            <HoverPressable
+              wrapperStyle={{ flex: 1 }}
               style={[styles.secondaryActionBtn, { borderColor: '#bfdbfe' }]}
-              activeOpacity={0.7}
+              hoverStyle={{ backgroundColor: '#eff6ff', borderColor: '#2563eb' }}
               onPress={() => handleAction('/das/list', false)}
             >
               <Feather name="list" size={16} color="#1d4ed8" style={{ marginRight: 6 }} />
               <Text style={[styles.secondaryActionText, { color: '#1d4ed8' }]}>Listar</Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </View>
 

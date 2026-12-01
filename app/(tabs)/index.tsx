@@ -17,6 +17,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import api from '../../services/api';
 import Header from '../../src/components/Header';
+import HoverPressable from '../../src/components/HoverPressable';
 import MeiThermometer from '../../src/components/MeiThermometer';
 import colors from '../../src/theme/colors';
 import Sidebar from '../Sidebar';
@@ -144,33 +145,33 @@ export default function Home() {
       >
         {/* Seletor de Ano com Navegação Rápida */}
         <View style={styles.yearSelectorCard}>
-          <TouchableOpacity
+          <HoverPressable
             style={styles.yearArrowButton}
+            hoverStyle={{ backgroundColor: '#dbeafe' }}
             onPress={() => setSelectedYear((prev) => prev - 1)}
-            activeOpacity={0.7}
           >
             <Feather name="chevron-left" size={24} color={colors.primary} />
-          </TouchableOpacity>
+          </HoverPressable>
 
-          <TouchableOpacity
+          <HoverPressable
             style={styles.yearCenterButton}
+            hoverStyle={{ opacity: 0.8 }}
             onPress={() => setYearModalVisible(true)}
-            activeOpacity={0.7}
           >
             <Text style={styles.yearTitle}>Resumo {selectedYear}</Text>
             <View style={styles.yearPickerHint}>
               <Text style={styles.yearSubtitle}>Toque para alternar ano</Text>
               <Feather name="calendar" size={12} color="#7f8c8d" style={{ marginLeft: 4 }} />
             </View>
-          </TouchableOpacity>
+          </HoverPressable>
 
-          <TouchableOpacity
+          <HoverPressable
             style={styles.yearArrowButton}
+            hoverStyle={{ backgroundColor: '#dbeafe' }}
             onPress={() => setSelectedYear((prev) => prev + 1)}
-            activeOpacity={0.7}
           >
             <Feather name="chevron-right" size={24} color={colors.primary} />
-          </TouchableOpacity>
+          </HoverPressable>
         </View>
 
         {/* Termômetro do Limite Anual do MEI (R$ 81.000,00) */}

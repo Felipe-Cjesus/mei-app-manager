@@ -1,6 +1,7 @@
 // src/components/MeiThermometer.tsx
 import Feather from '@expo/vector-icons/Feather';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 interface MeiThermometerProps {
   revenue: number;
@@ -16,6 +17,23 @@ export default function MeiThermometer({ revenue, year }: MeiThermometerProps) {
   const clampedProgress = Math.min(100, Math.max(0, percentage));
   const remaining = Math.max(0, MEI_LIMIT - safeRevenue);
   const exceeded = Math.max(0, safeRevenue - MEI_LIMIT);
+
+  const progressAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(progressAnim, {
+      toValue: clampedProgress,
+      duration: 650,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [clampedProgress, progressAnim]);
+
+  const animatedWidth = progressAnim.interpolate({
+    inputRange: [0, 100],
+    outputRange: ['0%', '100%'],
+    extrapolate: 'clamp',
+  });
 
   // Status visual e cores dinâmicas
   let statusColor = '#27ae60'; // Verde
@@ -62,13 +80,13 @@ export default function MeiThermometer({ revenue, year }: MeiThermometerProps) {
         </View>
       </View>
 
-      {/* Barra de Progresso */}
+      {/* Barra de Progresso Animada */}
       <View style={styles.progressTrack}>
-        <View
+        <Animated.View
           style={[
             styles.progressBar,
             {
-              width: `${clampedProgress}%`,
+              width: animatedWidth,
               backgroundColor: statusColor,
             },
           ]}

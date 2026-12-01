@@ -5,6 +5,7 @@ import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import colors from '../theme/colors';
 import EnterprisePickerModal from './EnterprisePickerModal';
+import HoverPressable from './HoverPressable';
 
 type HeaderProps = {
   onNotificationPress?: () => void;
@@ -43,12 +44,20 @@ export default function Header({
         </TouchableOpacity>
 
         <View style={styles.icons}>
-          <TouchableOpacity onPress={onNotificationPress} style={styles.iconButton} activeOpacity={0.75}>
+          <HoverPressable
+            onPress={onNotificationPress}
+            style={styles.iconButton}
+            hoverStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.28)' }}
+          >
             <Feather name="bell" size={20} color="#fff" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={onSettingsPress} style={styles.iconButton} activeOpacity={0.75}>
+          </HoverPressable>
+          <HoverPressable
+            onPress={onSettingsPress}
+            style={styles.iconButton}
+            hoverStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.28)' }}
+          >
             <Feather name="user" size={20} color="#fff" />
-          </TouchableOpacity>
+          </HoverPressable>
         </View>
       </View>
 

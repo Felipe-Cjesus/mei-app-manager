@@ -16,6 +16,7 @@ import { useEnterprise } from '../../contexts/EnterpriseContext';
 import api from '../../services/api';
 import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
+import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import ToggleType from '../../src/components/ToggleType';
@@ -265,9 +266,9 @@ export default function CreateExpense() {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
+            <HoverPressable
               style={[styles.submitButton, loading && styles.submitButtonDisabled]}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#ea580c' }}
               onPress={handleSubmit}
               disabled={loading}
             >
@@ -279,7 +280,7 @@ export default function CreateExpense() {
                   <Text style={styles.submitButtonText}>Salvar Despesa</Text>
                 </>
               )}
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </ScrollView>
       </KeyboardDismissWrapper>

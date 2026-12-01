@@ -1,8 +1,9 @@
 // components/HeaderSecundary.tsx
 import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import colors from '../theme/colors';
+import HoverPressable from './HoverPressable';
 
 type HeaderProps = {
   title: string;
@@ -31,14 +32,14 @@ export default function Header({
     <View style={styles.container}>
       <View style={styles.topRow}>
         {showBackButton ? (
-          <TouchableOpacity
+          <HoverPressable
             onPress={handleBack}
             style={styles.backButton}
-            activeOpacity={0.7}
+            hoverStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.32)' }}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
             <Feather name="arrow-left" size={24} color="#fff" />
-          </TouchableOpacity>
+          </HoverPressable>
         ) : (
           <View style={styles.placeholder} />
         )}

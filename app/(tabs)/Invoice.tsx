@@ -22,6 +22,7 @@ import api from '../../services/api';
 import Button from '../../src/components/Button';
 import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
+import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import colors from '../../src/theme/colors';
 import {
@@ -323,13 +324,14 @@ export default function Invoice() {
 
         {/* Barra Superior de Ações e Filtro */}
         <View style={styles.topActionsRow}>
-          <TouchableOpacity
+          <HoverPressable
             style={styles.addButton}
+            hoverStyle={{ backgroundColor: '#1d4ed8' }}
             onPress={handleOpenCreateModal}
           >
             <Feather name="plus-circle" size={18} color="#fff" style={{ marginRight: 6 }} />
             <Text style={styles.addButtonText}>Emitir / Incluir NF</Text>
-          </TouchableOpacity>
+          </HoverPressable>
 
           <View style={styles.yearFilterWrapper}>
             <DateInput
@@ -392,21 +394,23 @@ export default function Invoice() {
 
                   <View style={styles.actionsRight}>
                     {item.nf_url ? (
-                      <TouchableOpacity
+                      <HoverPressable
                         style={styles.attachmentButton}
+                        hoverStyle={{ backgroundColor: '#dbeafe' }}
                         onPress={() => handleOpenAttachment(item.nf_url!)}
                       >
                         <Feather name="paperclip" size={14} color={colors.primary} style={{ marginRight: 4 }} />
                         <Text style={styles.attachmentText}>Ver Anexo</Text>
-                      </TouchableOpacity>
+                      </HoverPressable>
                     ) : null}
 
-                    <TouchableOpacity
+                    <HoverPressable
                       style={styles.deleteButton}
+                      hoverStyle={{ backgroundColor: '#fecaca' }}
                       onPress={() => handleDeleteInvoice(item)}
                     >
                       <Feather name="trash-2" size={16} color="#d9534f" />
-                    </TouchableOpacity>
+                    </HoverPressable>
                   </View>
                 </View>
               </View>

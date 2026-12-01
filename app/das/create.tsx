@@ -15,6 +15,7 @@ import { useEnterprise } from '../../contexts/EnterpriseContext';
 import api from '../../services/api';
 import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
+import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TogglePaymentStatus, { StatusType } from '../../src/components/TogglePaymentStatus';
@@ -194,9 +195,9 @@ export default function CreateDas() {
 
             <TogglePaymentStatus value={status} onChange={setStatus} />
 
-            <TouchableOpacity
+            <HoverPressable
               style={[styles.submitButton, loading && styles.submitButtonDisabled]}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#1d4ed8' }}
               onPress={handleSubmit}
               disabled={loading}
             >
@@ -208,7 +209,7 @@ export default function CreateDas() {
                   <Text style={styles.submitButtonText}>Salvar Guia DAS</Text>
                 </>
               )}
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </ScrollView>
       </KeyboardDismissWrapper>

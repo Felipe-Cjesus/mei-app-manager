@@ -16,8 +16,10 @@ import {
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
 import api from '../../services/api';
+import AnimatedFilterPanel from '../../src/components/AnimatedFilterPanel';
 import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
+import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import ToggleRecebido from '../../src/components/ToggleRecebido';
 import colors from '../../src/theme/colors';
@@ -211,9 +213,9 @@ export default function IncomeList() {
           </View>
 
           <View style={styles.topActions}>
-            <TouchableOpacity
+            <HoverPressable
               style={[styles.filterToggleBtn, (filtersOpen || isFiltering) && styles.filterToggleActive]}
-              activeOpacity={0.8}
+              hoverStyle={{ borderColor: '#10b981', backgroundColor: '#f0fdf4' }}
               onPress={() => setFiltersOpen(!filtersOpen)}
             >
               <Feather
@@ -221,56 +223,54 @@ export default function IncomeList() {
                 size={16}
                 color={filtersOpen || isFiltering ? '#10b981' : '#64748b'}
               />
-            </TouchableOpacity>
+            </HoverPressable>
 
-            <TouchableOpacity
+            <HoverPressable
               style={styles.newButton}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#059669' }}
               onPress={() => router.push('/income/create')}
             >
               <Feather name="plus" size={16} color="#fff" style={{ marginRight: 4 }} />
               <Text style={styles.newButtonText}>Nova</Text>
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </View>
 
-        {/* Painel Expansível de Filtros */}
-        {filtersOpen && (
-          <View style={styles.filterCard}>
-            <Input
-              placeholder="Buscar por descrição..."
-              value={nameFilter}
-              onChangeText={setNameFilter}
-            />
+        {/* Painel Expansível Animado de Filtros */}
+        <AnimatedFilterPanel visible={filtersOpen}>
+          <Input
+            placeholder="Buscar por descrição..."
+            value={nameFilter}
+            onChangeText={setNameFilter}
+          />
 
-            <DateInput
-              placeholder="Data específica"
-              value={dateFilter}
-              onChange={(selectedDate) => setDateFilter(selectedDate)}
-            />
+          <DateInput
+            placeholder="Data específica"
+            value={dateFilter}
+            onChange={(selectedDate) => setDateFilter(selectedDate)}
+          />
 
-            <View style={styles.filterButtonsRow}>
-              {isFiltering && (
-                <TouchableOpacity
-                  style={styles.clearFilterBtn}
-                  activeOpacity={0.7}
-                  onPress={handleClearFilter}
-                >
-                  <Text style={styles.clearFilterText}>Limpar</Text>
-                </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                style={styles.applyFilterBtn}
-                activeOpacity={0.85}
-                onPress={handleApplyFilter}
+          <View style={styles.filterButtonsRow}>
+            {isFiltering && (
+              <HoverPressable
+                style={styles.clearFilterBtn}
+                hoverStyle={{ backgroundColor: '#f1f5f9', borderRadius: 8 }}
+                onPress={handleClearFilter}
               >
-                <Feather name="search" size={14} color="#fff" style={{ marginRight: 6 }} />
-                <Text style={styles.applyFilterText}>Aplicar Filtro</Text>
-              </TouchableOpacity>
-            </View>
+                <Text style={styles.clearFilterText}>Limpar</Text>
+              </HoverPressable>
+            )}
+
+            <HoverPressable
+              style={styles.applyFilterBtn}
+              hoverStyle={{ backgroundColor: '#059669' }}
+              onPress={handleApplyFilter}
+            >
+              <Feather name="search" size={14} color="#fff" style={{ marginRight: 6 }} />
+              <Text style={styles.applyFilterText}>Aplicar Filtro</Text>
+            </HoverPressable>
           </View>
-        )}
+        </AnimatedFilterPanel>
 
         {/* Lista de Receitas */}
         {loading ? (
@@ -317,23 +317,23 @@ export default function IncomeList() {
                     </Text>
 
                     <View style={styles.actionButtonsRow}>
-                      <TouchableOpacity
+                      <HoverPressable
                         style={styles.actionCircleBtn}
-                        activeOpacity={0.7}
+                        hoverStyle={{ backgroundColor: '#dbeafe' }}
                         onPress={() => handleOpenEdit(item)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
                         <Feather name="edit-2" size={15} color={colors.primary} />
-                      </TouchableOpacity>
+                      </HoverPressable>
 
-                      <TouchableOpacity
+                      <HoverPressable
                         style={[styles.actionCircleBtn, { backgroundColor: '#fee2e2' }]}
-                        activeOpacity={0.7}
+                        hoverStyle={{ backgroundColor: '#fecaca' }}
                         onPress={() => handleDelete(item.id)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
                         <Feather name="trash-2" size={15} color="#ef4444" />
-                      </TouchableOpacity>
+                      </HoverPressable>
                     </View>
                   </View>
 

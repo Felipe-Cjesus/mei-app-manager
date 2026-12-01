@@ -15,6 +15,7 @@ import { useEnterprise } from '../../contexts/EnterpriseContext';
 import api from '../../services/api';
 import DateInput from '../../src/components/DateInput';
 import Header from '../../src/components/HeaderSecundary';
+import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import ToggleRecebido from '../../src/components/ToggleRecebido';
@@ -186,9 +187,9 @@ export default function CreateIncome() {
 
             <ToggleRecebido value={received} onChange={setReceived} />
 
-            <TouchableOpacity
+            <HoverPressable
               style={[styles.submitButton, loading && styles.submitButtonDisabled]}
-              activeOpacity={0.85}
+              hoverStyle={{ backgroundColor: '#059669' }}
               onPress={handleSubmit}
               disabled={loading}
             >
@@ -200,7 +201,7 @@ export default function CreateIncome() {
                   <Text style={styles.submitButtonText}>Salvar Receita</Text>
                 </>
               )}
-            </TouchableOpacity>
+            </HoverPressable>
           </View>
         </ScrollView>
       </KeyboardDismissWrapper>
