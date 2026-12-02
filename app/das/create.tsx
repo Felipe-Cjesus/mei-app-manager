@@ -19,6 +19,7 @@ import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TogglePaymentStatus, { StatusType } from '../../src/components/TogglePaymentStatus';
+import { getApiErrorMessage } from '../../src/utils/errorMessages';
 import { currencyToNumber, maskCurrency, maskReference } from '../../src/utils/masks';
 
 export default function CreateDas() {
@@ -91,11 +92,10 @@ export default function CreateDas() {
 
       router.push('/das/list');
     } catch (error: any) {
-      const msg = error?.response?.data?.message || 'Ocorreu um erro ao salvar a guia.';
       Toast.show({
         type: 'error',
         text1: 'Erro!',
-        text2: msg,
+        text2: getApiErrorMessage(error, 'Ocorreu um erro ao salvar a guia.'),
       });
     } finally {
       setLoading(false);

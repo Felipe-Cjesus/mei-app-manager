@@ -19,7 +19,7 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png",
+      "favicon": "./assets/images/mei-manager-logo.png",
       "name": "MEI Manager",
       "shortName": "MEI Manager",
       "lang": "pt-BR",

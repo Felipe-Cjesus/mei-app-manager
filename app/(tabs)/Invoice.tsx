@@ -6,15 +6,15 @@ import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  FlatList,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    FlatList,
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
@@ -25,9 +25,10 @@ import Header from '../../src/components/HeaderSecundary';
 import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import colors from '../../src/theme/colors';
+import { getApiErrorMessage } from '../../src/utils/errorMessages';
 import {
-  appendPickedFileToFormData,
-  confirmAction,
+    appendPickedFileToFormData,
+    confirmAction,
 } from '../../src/utils/platform';
 
 type InvoiceItem = {
@@ -223,11 +224,10 @@ export default function Invoice() {
 
       await fetchInvoices(1);
     } catch (error: any) {
-      const msg = error?.response?.data?.message || 'Erro ao cadastrar a nota fiscal.';
       Toast.show({
         type: 'error',
         text1: 'Erro ao salvar',
-        text2: msg,
+        text2: getApiErrorMessage(error, 'Erro ao cadastrar a nota fiscal.'),
       });
     } finally {
       setSubmitting(false);

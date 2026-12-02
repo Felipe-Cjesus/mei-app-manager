@@ -19,6 +19,7 @@ import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import ToggleRecebido from '../../src/components/ToggleRecebido';
+import { getApiErrorMessage } from '../../src/utils/errorMessages';
 import { currencyToNumber, maskCurrency } from '../../src/utils/masks';
 
 export default function CreateIncome() {
@@ -91,11 +92,10 @@ export default function CreateIncome() {
       // Direcionar para a listagem
       router.push('/income/list');
     } catch (error: any) {
-      const msg = error?.response?.data?.message || 'Ocorreu um erro ao salvar os dados.';
       Toast.show({
         type: 'error',
         text1: 'Erro!',
-        text2: msg,
+        text2: getApiErrorMessage(error, 'Ocorreu um erro ao salvar os dados.'),
       });
     } finally {
       setLoading(false);

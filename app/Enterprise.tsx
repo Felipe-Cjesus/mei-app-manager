@@ -15,6 +15,7 @@ import Button from '../src/components/Button';
 import Header from '../src/components/HeaderSecundary';
 import Input from '../src/components/Input';
 import colors from '../src/theme/colors';
+import { getApiErrorMessage } from '../src/utils/errorMessages';
 import { maskCnpj } from '../src/utils/masks';
 
 export default function Enterprise() {
@@ -126,13 +127,13 @@ export default function Enterprise() {
         }
       }
     } catch (error: any) {
-      const errorMsg =
-        error?.response?.data?.message ||
-        'Não foi possível salvar os dados da empresa. Verifique se o CNPJ é único.';
       Toast.show({
         type: 'error',
         text1: 'Erro ao salvar',
-        text2: errorMsg,
+        text2: getApiErrorMessage(
+          error,
+          'Não foi possível salvar os dados da empresa. Verifique se o CNPJ é único.'
+        ),
       });
     } finally {
       setSubmitting(false);

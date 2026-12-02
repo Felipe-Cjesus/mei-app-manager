@@ -3,11 +3,11 @@ import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    Image,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Image,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import api from '../../services/api';
@@ -16,6 +16,7 @@ import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TextView from '../../src/components/TextView';
 import colors from '../../src/theme/colors';
+import { getApiErrorMessage } from '../../src/utils/errorMessages';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function RegisterScreen() {
       Toast.show({
         type: 'error',
         text1: 'Erro ao cadastrar',
-        text2: err?.response?.data?.message || 'Verifique os dados informados e tente novamente.',
+        text2: getApiErrorMessage(err, 'Verifique os dados informados e tente novamente.'),
       });
     } finally {
       setLoading(false);

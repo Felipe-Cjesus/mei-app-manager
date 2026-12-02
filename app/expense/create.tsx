@@ -20,6 +20,7 @@ import HoverPressable from '../../src/components/HoverPressable';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import ToggleType from '../../src/components/ToggleType';
+import { getApiErrorMessage } from '../../src/utils/errorMessages';
 import { currencyToNumber, maskCurrency } from '../../src/utils/masks';
 import { appendPickedFileToFormData } from '../../src/utils/platform';
 
@@ -133,11 +134,10 @@ export default function CreateExpense() {
 
       router.push('/expense/list');
     } catch (error: any) {
-      const msg = error?.response?.data?.message || 'Não foi possível salvar a despesa.';
       Toast.show({
         type: 'error',
         text1: 'Erro!',
-        text2: msg,
+        text2: getApiErrorMessage(error, 'Não foi possível salvar a despesa.'),
       });
     } finally {
       setLoading(false);

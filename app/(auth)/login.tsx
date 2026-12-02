@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    Image,
-    StyleSheet,
-    View,
+  Image,
+  StyleSheet,
+  View,
 } from 'react-native';
 
 import Toast from 'react-native-toast-message';
@@ -11,6 +11,7 @@ import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
 import KeyboardDismissWrapper from '../../src/components/KeyboardDismissWrapper';
 import TextView from '../../src/components/TextView';
+import { getApiErrorMessage } from '../../src/utils/errorMessages';
 
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -37,14 +38,13 @@ export default function LoginScreen() {
       await login(email.trim(), password);
       router.replace('/');
     } catch (error: any) {
-      const apiMsg = error?.response?.data?.message;
       const isAuthError = error?.response?.status === 401 || error?.response?.status === 422;
       Toast.show({
         type: 'error',
         text1: 'Falha no login',
         text2: isAuthError
           ? 'E-mail ou senha inválidos. Verifique seus dados.'
-          : apiMsg || 'Não foi possível conectar ao servidor.',
+          : getApiErrorMessage(error, 'Não foi possível conectar ao servidor.'),
       });
     } finally {
       setLoading(false);
