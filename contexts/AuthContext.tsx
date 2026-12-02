@@ -2,9 +2,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../services/api';
 import {
-    deleteStorageItem,
-    getStorageItem,
-    setStorageItem,
+  deleteStorageItem,
+  getStorageItem,
+  setStorageItem,
 } from '../src/utils/storage';
 
 type User = {
@@ -45,13 +45,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(user);
   }
 
-  async function logout() {
+  async function clearLocalSession() {
     await deleteStorageItem('token');
     await deleteStorageItem('user');
     delete api.defaults.headers.Authorization;
-    console.log('🔍 LOGOUT');
     setUser(null);
-    // router.replace('/login');
+  }
+
+  async function logout() {
+    const authHeader = api.defaults.headers.Authorization;
+    const headerToken =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7)
+        : null;
+    const token = headerToken || (await getStorageItem('token'));
+
+    try {
+      if (token) {
+        await api.post('/logout', undefined, {
+          headers: { Authorization: `Bearer ${token}` },
+          timeout: 5000,
+        });
+      }
+    } catch {
+      // Se o token já estiver expirado ou sem rede, garante a limpeza local normalmente
+    } finally {
+      await clearLocalSession();
+    }
   }
 
   async function loadUser() {
@@ -79,9 +99,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const interceptor = api.interceptors.response.use(
       response => response,
       async error => {
-        if (error.response?.status === 401) {
-          console.warn('⚠️ Sessão expirada, fazendo logout...');
-          await logout();
+        const requestUrl = String(error.config?.url || '');
+        const isAuthEndpoint =
+          requestUrl.includes('/login') ||
+          requestUrl.includes('/register') ||
+          requestUrl.includes('/logout');
+
+        if (error.response?.status === 401 && !isAuthEndpoint) {
+          await clearLocalSession();
         }
         return Promise.reject(error);
       }

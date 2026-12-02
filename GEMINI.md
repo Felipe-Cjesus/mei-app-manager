@@ -8,7 +8,7 @@ Arquivo de contexto persistente para transferências de sessão e recuperação 
 
 * **Propósito**: Aplicação multiplataforma (**Mobile + Web + PWA**) para gestão financeira e fiscal do Microempreendedor Individual (MEI), cobrindo receitas, despesas, guias DAS, notas fiscais, alertas inteligentes de faturamento e suporte a contadores autônomos que gerenciam múltiplos clientes MEI.
 * **Frontend**: React Native `0.88.1`, React `19.3.0`, React Native Web `^0.21.4`, Expo SDK `58.0.26`, Expo Router `v6` (com Static Rendering Web + PWA), TypeScript `~6.0.3`.
-* **Backend**: API Laravel 11 com autenticação via Laravel Sanctum (Tokens Bearer) e banco MySQL. Repositório: [Felipe-Cjesus/mei-api](https://github.com/Felipe-Cjesus/mei-api).
+* **Backend**: API Laravel 12 (`^12.0`) com autenticação via Laravel Sanctum (Tokens Bearer) utilizando ORM padrão Eloquent, compatível com **PostgreSQL (Neon.tech em homologação/produção)** e **MySQL (Laragon local)**. Repositório: [Felipe-Cjesus/mei-api](https://github.com/Felipe-Cjesus/mei-api).
 * **Principais Dependências**:
   * Navegação: `expo-router` (baseado em arquivos), `@react-navigation/native`
   * Armazenamento Seguro e Cache: `src/utils/storage.ts` (`expo-secure-store` no nativo e `localStorage` na Web), `@react-native-async-storage/async-storage` (empresa ativa/preferências)
@@ -47,9 +47,13 @@ Arquivo de contexto persistente para transferências de sessão e recuperação 
 
 ## 3. Estado Atual (Onde paramos)
 
-Concluímos integralmente a **Fase 1** (Correções de Inconsistências Críticas e Bugs), o **Seletor Global de Empresas (Multi-tenant Reativo)**, a **Fase 2** (Telas Faltantes e Recursos Pendentes) e a **Fase 3** (Dashboard e Inteligência de Negócio MEI).
+Concluímos integralmente a **Fase 1** (Correções de Inconsistências Críticas e Bugs), o **Seletor Global de Empresas (Multi-tenant Reativo)**, a **Fase 2** (Telas Faltantes e Recursos Pendentes), a **Fase 3** (Dashboard e Inteligência de Negócio MEI), a **Fase 5** (Web + PWA Nível 1) e o deploy online da **Fase 7** (**Neon.tech** + **Render.com** + **Vercel**).
 
-### Arquivos Criados ou Alterados Recentemente (Fase 5 — Web/PWA & UX Polish):
+### Arquivos Criados ou Alterados Recentemente (Web/PWA, Deploy Online & Polimento):
+* **Tradução de Erros, Visibilidade de Senha e Favicon Web**:
+  * `src/utils/errorMessages.ts`: Criado tradutor centralizado (`getApiErrorMessage`, `translateApiMessage`) convertendo mensagens de validação Laravel/Axios em inglês (ex: e-mail/CNPJ duplicado, tamanho de senha, erro de rede) para pt-BR em `login.tsx`, `register.tsx`, `Enterprise.tsx`, `Invoice.tsx`, `income/create.tsx`, `expense/create.tsx` e `das/create.tsx`.
+  * `src/components/Input.tsx`: Adicionado botão com ícone `eye`/`eye-off` (`Feather`) para alternar visibilidade da senha em todos os inputs com `secureTextEntry`.
+  * `app.json`, `app/+html.tsx` e `public/favicon.png`: Configurado o favicon do navegador utilizando `assets/images/mei-manager-logo.png` (gerando `favicon.ico` e `<link rel="icon" type="image/png" href="/favicon.png" />`).
 * **Animações e Polimento Visual (Mobile + Desktop Web)**:
   * `src/components/MeiThermometer.tsx`: Adicionada animação suave (`Animated.timing`, `Easing.out(Easing.cubic)`, `650ms`) de progressão e regressão na barra de progresso do limite MEI para Mobile e Web.
   * `src/components/HoverPressable.tsx` e `src/components/Button.tsx`: Criado suporte a animação de hover (`translateY`, `scale`, destaque de cor/sombra e `cursor: pointer`) exclusivo para Desktop Web (`Platform.OS === 'web'`, `width > 768` e `(hover: hover)`), preservando comportamento nativo de toque no mobile; aplicado nos botões de ação de `Finance.tsx`, `Invoice.tsx`, `index.tsx`, `income/create.tsx`, `expense/create.tsx`, `das/create.tsx`, listagens, `Header.tsx` e `HeaderSecundary.tsx`.
@@ -131,9 +135,9 @@ Concluímos integralmente a **Fase 1** (Correções de Inconsistências Crítica
 3. **Persistência da Empresa Ativa**:
    * *Decisão*: Salvar o ID da empresa ativa no `AsyncStorage`.
    * *Motivo*: Quando o usuário fecha e reabre o app, ele continua no mesmo cliente que estava visualizando.
-4. **Infraestrutura de Homologação Gratuita (Render + Aiven.io + EAS)**:
-   * *Decisão*: Utilizar **Render.com** para a API Laravel 11 e **Aiven.io** para o banco MySQL 8.0 (5 GB gratuitos perpétuos, sem exigência de cartão de crédito).
-   * *Motivo*: Compatibilidade direta 100% nativa com as migrations e queries brutas do Laravel (ex: `MONTH()` no `ReportController`). O Neon.tech foi descartado por ser exclusivamente PostgreSQL, o que exigiria refatoração de SQL e migrations. Para distribuição de testes do app, utilizar **Expo EAS Build** (30 builds mensais gratuitos para gerar APK Android).
+4. **Infraestrutura Online Gratuita (Neon.tech + Render.com + Vercel)**:
+   * *Decisão*: Utilizar **Neon.tech (PostgreSQL)** para o banco de dados, **Render.com (Docker com PHP 8.3 + `pdo_pgsql`)** para a API Laravel e **Vercel** para o frontend estático Web + PWA (`npx expo export --platform web` + `vercel.json` com `cleanUrls`).
+   * *Motivo*: Após a remoção de chamadas exclusivas de MySQL no backend em favor do ORM padrão do Laravel, tornou-se possível usar o plano gratuito do Neon.tech. Para evitar erro `SQLSTATE[25P02]` nas transações DDL das migrations no Laravel, a variável `DB_URL` no Render deve apontar para a conexão **Direct** do Neon (sem `-pooler` no hostname). Para builds Android opcionais, manter **Expo EAS Build** como alternativa gratuita.
 5. **Obrigatoriedade de Empresa em Ambos os Lados (Backend e Frontend)**:
    * *Decisão*: Validar estritamente o vínculo de empresa (`enterprise_id`) tanto no backend Laravel quanto no aplicativo React Native.
    * *Motivo*: O backend atua como autoridade máxima de segurança e integridade referencial do banco de dados (Single Source of Truth), impedindo registros órfãos com `enterprise_id = NULL` que quebrariam os alertas do MEI e os cálculos do termômetro de faturamento. O frontend fornece uma experiência de usuário (UX) excelente e proativa, bloqueando o envio antes da chamada de rede, exibindo banners de aviso com botão de ação rápida para cadastrar empresa e chips visuais informando a qual CNPJ o lançamento pertence.
@@ -170,10 +174,10 @@ Lista priorizada para as próximas sessões:
 - [x] **Máscaras de Entrada (`src/utils/masks.ts`)**:
   - Módulo reutilizável com máscaras para CNPJ (`00.000.000/0000-00`), Moeda BRL (`R$ 0,00`), Referência (`MM/AAAA`) e conversão segura para float. Aplicado em todos os cadastros e formulários de edição.
 
-### 📌 Fase 4: Homologação Online & Infraestrutura
-- [ ] **Banco de Dados & Hospedagem Gratuita**:
-  - Criar instância gratuita do MySQL no **Aiven.io** (5 GB perpétuos).
-  - Fazer deploy do repositório da API Laravel no **Render.com** com variáveis de ambiente conectadas ao Aiven.io.
+### 📌 Fase 4: Infraestrutura Online & Alinhamento Multi-empresa (Concluída ✅)
+- [x] **Banco de Dados & Hospedagem Gratuita**:
+  - Banco PostgreSQL configurado no **Neon.tech** (conexão direta via `DB_URL` sem `-pooler` para compatibilidade com migrations do Laravel).
+  - Backend Laravel 12 (`mei-api`) publicado via Docker (PHP 8.3 + `pdo_pgsql`) no **Render.com** conectado ao Neon.tech.
 - [x] **No repositório Laravel (`mei-api`) - Alinhamento Multi-empresa Concluído ✅**:
   - Alterado `EnterpriseController@index` de `->first()` para `->get()` para listar todas as empresas do usuário.
   - Criada migration adicionando a coluna `enterprise_id` nas tabelas `incomes`, `expenses`, `invoices` e `das_payments`.
@@ -181,10 +185,10 @@ Lista priorizada para as próximas sessões:
   - Atualizado comando `GenerateAlerts` para cálculo de faturamento individual por empresa MEI (eliminando falsos positivos de soma de múltiplos CNPJs) e vinculando alertas de DAS à empresa correspondente.
   - Atualizados os controllers para filtrar queries e validar permissões por `enterprise_id`.
   - Suíte de testes `MultiEnterpriseTest.php` com 12 testes e 59 assertions passando 100%.
-- [ ] **No Frontend (`mei-app-manager`)**:
-  - Configurar `.env` com `EXPO_PUBLIC_API_URL` apontando para a API no Render.
-  - Configurar `eas.json` para compilar APKs de homologação via EAS Build.
-  - Implementar chamada a `POST /logout` para revogar token no Sanctum ao deslogar.
+- [x] **No Frontend (`mei-app-manager`)**:
+  - Configurado `EXPO_PUBLIC_API_URL` apontando para a API publicada no Render (tanto em testes locais quanto no deploy da Vercel).
+  - [ ] *(Opcional Mobile Nativo)* Configurar `eas.json` para compilar APKs via EAS Build.
+  - [x] Implementada chamada a `POST /logout` em `contexts/AuthContext.tsx` para revogar o token Bearer no Laravel Sanctum ao encerrar a sessão (com limpeza garantida em `finally` e proteção contra loop no interceptor 401).
 
 ### 📌 Fase 5: Migração e Compatibilidade Web + PWA (Implementada — Nível 1 ✅)
 Objetivo: Permitir acesso pelo navegador no desktop e instalação via PWA no iOS/Android sem depender das lojas de aplicativos, mantendo o código atual do projeto.
@@ -221,18 +225,37 @@ Objetivo: Evoluir a versão Web Desktop do shell centralizado (Nível 1) para um
   - Visualização aprimorada de anexos PDF/XML (abertura em nova aba com `target="_blank"` ou preview modal no desktop).
   - Ajustes finos de scrollbar, estados de foco (`focus-visible`) nos inputs/botões e estados de hover nos cards de listagem e gráficos.
 
-### 📌 Fase 7: Homologação Online Completa (Stack 100% Gratuita 🔜)
-Objetivo: Colocar toda a solução no ar em produção/homologação gratuita e realizar testes ponta a ponta reais no Desktop, PWA iOS e PWA Android.
+### 📌 Fase 7: Homologação Online Completa — Neon.tech + Render.com + Vercel (Concluída ✅)
+Objetivo: Colocar toda a solução no ar em ambiente online gratuito e validar os fluxos em produção.
 
-- [ ] **1. Banco de Dados MySQL Gratuito (`Aiven.io`)**:
-  - Criar serviço MySQL 8.0 gratuito no Aiven.io e obter credenciais SSL/host/porta.
-- [ ] **2. Deploy da API Laravel 11 (`Render.com`)**:
-  - Subir o repositório `mei-api` no Render.com (plano gratuito), configurar variáveis de ambiente (`DB_*`, `APP_KEY`, `APP_URL`, `SANCTUM_STATEFUL_DOMAINS`), rodar `php artisan migrate --force` e validar `config/cors.php` para o domínio do frontend.
-- [ ] **3. Deploy do Frontend Web + PWA (`Vercel`, `Netlify` ou `Cloudflare Pages`)**:
-  - Configurar `EXPO_PUBLIC_API_URL` apontando para a API publicada no Render.
-  - Publicar o build estático gerado por `npx expo export --platform web` (`dist/`), garantindo HTTPS automático (obrigatório para instalação PWA).
-- [ ] **4. Testes Ponta a Ponta Online & Ajustes Finais**:
-  - Testar fluxos completos (Login, Cadastro, Multi-empresa, Receitas, Despesas + Anexo, DAS, Notas Fiscais, Gráficos e Notificações) via navegador Desktop, Safari iOS (PWA instalado) e Chrome Android (PWA instalado).
-  - Implementar chamada a `POST /logout` no `AuthContext.tsx` para revogar o token no Laravel Sanctum ao encerrar sessão.
+- [x] **1. Banco de Dados PostgreSQL Gratuito (`Neon.tech`)**:
+  - Criado banco PostgreSQL no Neon.tech após ajuste do backend para ORM padrão (sem chamadas específicas de MySQL).
+  - Configurada a string de conexão direta (`DB_URL` sem `-pooler`) para compatibilidade com as migrations do Laravel.
+- [x] **2. Deploy da API Laravel 12 (`Render.com`)**:
+  - Subido o repositório `mei-api` no Render.com utilizando `Dockerfile` (PHP 8.3 + `pdo_pgsql`), variáveis de ambiente configuradas (`APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_URL`) e execução automática de `php artisan migrate --force`.
+- [x] **3. Deploy do Frontend Web + PWA (`Vercel`)**:
+  - Publicado o build estático gerado por `npx expo export --platform web` (`dist/`) na Vercel com `EXPO_PUBLIC_API_URL` apontando para a API no Render, `cleanUrls` e HTTPS automático.
+- [x] **4. Ajustes pós-deploy online realizados**:
+  - Tradução de mensagens de erro da API para pt-BR (`src/utils/errorMessages.ts`), ícone de exibir/ocultar senha (`src/components/Input.tsx`) e favicon com `mei-manager-logo.png`.
+- [x] **5. Revogação de Sessão via API (`contexts/AuthContext.tsx`)**:
+  - Implementada chamada a `POST /logout` ao encerrar sessão para revogar o token no Laravel Sanctum, garantindo limpeza local no `finally` mesmo sem rede ou com token expirado.
+
+### 📌 Fase 8: Evolução Visual SaaS, Automações via APIs Públicas & Regras Fiscais (Próximos Passos 🔜)
+Objetivo: Elevar o nível visual do aplicativo (Mobile e Desktop estilo SaaS), automatizar cadastros via APIs públicas e aprimorar os controles e cálculos de Notas Fiscais e Guias DAS.
+
+- [ ] **1. Redesign Visual Geral & Interface SaaS no Desktop (UI/UX + Paleta de Cores)**:
+  - Refatorar todo o estilo visual, UI/UX e paleta de cores (`src/theme/colors.ts`), deixando as versões Mobile e Desktop mais modernas, vivas e com mais estilo.
+  - Na versão Web Desktop, consolidar uma interface com estética e ergonomia **SaaS** moderna (em conjunto com o Nível 2 da Fase 6: barra lateral fixa, grids em múltiplas colunas, cards refinados e hierarquia visual profissional).
+- [ ] **2. Cadastro Automático da Empresa via CNPJ & CEP (`app/Enterprise.tsx`)**:
+  - Integrar busca automática de dados da empresa pelo CNPJ utilizando a API open-source **OpenCNPJ** ([https://opencnpj.org/#api](https://opencnpj.org/#api)) para preencher razão social, endereço e demais dados cadastrais.
+  - Integrar API de busca de **estados e cidades** ou preenchimento automático de endereço ao informar o **CEP** no formulário de empresa.
+- [ ] **3. Filtros Avançados nas Listagens Financeiras**:
+  - Adicionar mais opções de filtros nas telas de listagem (`income/list.tsx`, `expense/list.tsx`, `das/list.tsx`, `Invoice.tsx`): período/intervalo de datas, status (`Recebido`, `Pendente`, `Pago`, `Vencido`, `Isento`), tipo de lançamento e ordenação.
+- [ ] **4. Controle, Consulta e Modos de Lançamento de Notas Fiscais (`app/(tabs)/Invoice.tsx`)**:
+  - Analisar viabilidade de automatizar o controle e consulta de notas fiscais emitidas com APIs públicas/oficiais (ex: Portal Nacional NFS-e / Sefaz).
+  - Adicionar opção de incluir notas de faturamento no modo **Simples** (campos essenciais) ou **Detalhado** (informações completas da NF).
+- [ ] **5. Controle de Pagamento da Guia DAS & Impacto nos Cálculos (`app/das/`, Home e `Chart.tsx`)**:
+  - Analisar viabilidade de automatizar a consulta/controle de pagamento da guia DAS via API pública.
+  - Incluir os registros das **guias DAS lançadas no cálculo como despesas**, revisando e validando os cálculos nos endpoints de relatório do backend, nos dashboards (`app/(tabs)/Chart.tsx`) e nos cards da Home (`app/(tabs)/index.tsx`).
 
 

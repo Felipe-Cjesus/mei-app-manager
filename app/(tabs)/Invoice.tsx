@@ -6,15 +6,15 @@ import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useEnterprise } from '../../contexts/EnterpriseContext';
@@ -27,8 +27,8 @@ import Input from '../../src/components/Input';
 import colors from '../../src/theme/colors';
 import { getApiErrorMessage } from '../../src/utils/errorMessages';
 import {
-    appendPickedFileToFormData,
-    confirmAction,
+  appendPickedFileToFormData,
+  confirmAction,
 } from '../../src/utils/platform';
 
 type InvoiceItem = {
@@ -330,7 +330,7 @@ export default function Invoice() {
             onPress={handleOpenCreateModal}
           >
             <Feather name="plus-circle" size={18} color="#fff" style={{ marginRight: 6 }} />
-            <Text style={styles.addButtonText}>Emitir / Incluir NF</Text>
+            <Text style={styles.addButtonText}>Incluir NF</Text>
           </HoverPressable>
 
           <View style={styles.yearFilterWrapper}>
@@ -368,7 +368,7 @@ export default function Invoice() {
                 <Feather name="file-text" size={48} color="#ccc" style={{ marginBottom: 12 }} />
                 <Text style={styles.emptyTitle}>Nenhuma nota fiscal encontrada</Text>
                 <Text style={styles.emptySubtitle}>
-                  Clique em &quot;Emitir / Incluir NF&quot; para registrar sua primeira nota.
+                  Clique em Incluir NF&quot; para registrar sua primeira nota.
                 </Text>
               </View>
             }
