@@ -6,32 +6,42 @@ Arquivo de contexto persistente para transferências de sessão e recuperação 
 
 ## 1. Visão Geral e Stack
 
-* **Propósito**: Aplicativo mobile para gestão financeira e fiscal do Microempreendedor Individual (MEI), cobrindo receitas, despesas, guias DAS, notas fiscais, alertas inteligentes de faturamento e suporte a contadores autônomos que gerenciam múltiplos clientes MEI.
-* **Frontend**: React Native `0.88.1`, React `19.3.0`, Expo SDK `58.0.26`, Expo Router `v6`, TypeScript `~6.0.3`.
+* **Propósito**: Aplicação multiplataforma (**Mobile + Web + PWA**) para gestão financeira e fiscal do Microempreendedor Individual (MEI), cobrindo receitas, despesas, guias DAS, notas fiscais, alertas inteligentes de faturamento e suporte a contadores autônomos que gerenciam múltiplos clientes MEI.
+* **Frontend**: React Native `0.88.1`, React `19.3.0`, React Native Web `^0.21.4`, Expo SDK `58.0.26`, Expo Router `v6` (com Static Rendering Web + PWA), TypeScript `~6.0.3`.
 * **Backend**: API Laravel 11 com autenticação via Laravel Sanctum (Tokens Bearer) e banco MySQL. Repositório: [Felipe-Cjesus/mei-api](https://github.com/Felipe-Cjesus/mei-api).
 * **Principais Dependências**:
   * Navegação: `expo-router` (baseado em arquivos), `@react-navigation/native`
-  * Armazenamento Seguro e Cache: `expo-secure-store` (tokens/sessão), `@react-native-async-storage/async-storage` (empresa ativa/preferências)
+  * Armazenamento Seguro e Cache: `src/utils/storage.ts` (`expo-secure-store` no nativo e `localStorage` na Web), `@react-native-async-storage/async-storage` (empresa ativa/preferências)
   * Rede e Datas: `axios`, `date-fns`
-  * UI e Feedback: `react-native-toast-message`, `@expo/vector-icons`, `expo-document-picker`
+  * UI, Animações e Feedback: `react-native-toast-message`, `@expo/vector-icons`, `expo-document-picker`, `Animated` (`MeiThermometer`, `AnimatedFilterPanel`, `HoverPressable`, `BottomTabBar`, `Sidebar`)
 
 ---
 
-## 2. Regras e Padrões do Projeto
+## 2. Regras, Comandos e Padrões do Projeto
 
 * **Estrutura de Rotas**:
   * `app/`: Estrutura de navegação do Expo Router.
   * Grupos de rotas: `(auth)/` para login/cadastro, `(tabs)/` para a navegação principal (Início, Financeiro, Notas, Gráficos), e pastas para fluxos específicos (`das/`, `expense/`, `income/`).
+  * `app/+html.tsx`: Root HTML Web/PWA obrigatório no Expo SDK 58+ com `useServerDocumentContext()` (`{headNodes}` e `{bodyNodes}`) e `<ScrollViewStyleReset />`.
 * **Contextos Globais**:
-  * `contexts/AuthContext.tsx`: Gerencia autenticação, token JWT/Sanctum e estado do usuário logado.
+  * `contexts/AuthContext.tsx`: Gerencia autenticação, token JWT/Sanctum e estado do usuário logado via `src/utils/storage.ts`.
   * `contexts/EnterpriseContext.tsx`: Gerencia a lista de empresas e a **Empresa Ativa** selecionada no momento, persistida no `AsyncStorage`.
 * **Componentes Reutilizáveis**:
-  * Localizados em `src/components/` (Inputs, Buttons, Headers, Toggles, Modais).
+  * Localizados em `src/components/` (`Input`, `Button`, `HoverPressable`, `AnimatedFilterPanel`, `DateInput` / `DateInput.web`, `Header`, `HeaderSecundary`, `MeiThermometer`, `CustomToast`, `KeyboardDismissWrapper`, `EnterprisePickerModal`, `BottomTabBar`, Toggles).
 * **Temas e Cores**:
   * Centralizados em `src/theme/colors.ts`.
-* **Qualidade de Código**:
-  * Todo código novo deve manter TypeScript estrito sem erros (`node ./node_modules/typescript/bin/tsc --noEmit`).
-  * ESLint deve rodar sem erros (`node ./node_modules/eslint/bin/eslint.js . --ext .js,.jsx,.ts,.tsx`).
+* **Padrão de Feedback & Erros**:
+  * **Toast como padrão único** para todas as mensagens de erro, sucesso e aviso (`Toast.show`) tanto no mobile quanto no desktop.
+  * Nunca usar `console.error` para erros esperados de API/validação (evita abertura de overlay/LogBox de erro de código na tela do usuário).
+  * Usar `confirmAction` (`src/utils/platform.ts`) para confirmações destrutivas (exclusões e logout).
+* **Comandos Principais (Windows PowerShell / cmd.exe)**:
+  * Verificação TypeScript: `cmd.exe /c "node ./node_modules/typescript/bin/tsc --noEmit"`
+  * Verificação ESLint: `cmd.exe /c "node ./node_modules/eslint/bin/eslint.js . --ext .js,.jsx,.ts,.tsx"`
+  * Dev Web (Desktop e Navegador Mobile): `cmd.exe /c "npx expo start --web -c"`
+  * Dev Mobile + Web (Expo Go / Rede Wi-Fi): `cmd.exe /c "npx expo start -c"`
+  * Build Estático Web/PWA: `cmd.exe /c "npx expo export --platform web"` e teste local via `cmd.exe /c "npx serve dist"`
+  * Backend Local (Laragon aceitando Wi-Fi): `php artisan serve --host=0.0.0.0 --port=8000`
+  * Testes Backend (Laravel): `cmd.exe /c "cd /d C:\laragon\www\mei-app-API\mei-api && php artisan test"`
 
 ---
 
@@ -39,7 +49,17 @@ Arquivo de contexto persistente para transferências de sessão e recuperação 
 
 Concluímos integralmente a **Fase 1** (Correções de Inconsistências Críticas e Bugs), o **Seletor Global de Empresas (Multi-tenant Reativo)**, a **Fase 2** (Telas Faltantes e Recursos Pendentes) e a **Fase 3** (Dashboard e Inteligência de Negócio MEI).
 
-### Arquivos Criados ou Alterados Recentemente (Fase 3 & Expo SDK 58):
+### Arquivos Criados ou Alterados Recentemente (Fase 5 — Web/PWA & UX Polish):
+* **Animações e Polimento Visual (Mobile + Desktop Web)**:
+  * `src/components/MeiThermometer.tsx`: Adicionada animação suave (`Animated.timing`, `Easing.out(Easing.cubic)`, `650ms`) de progressão e regressão na barra de progresso do limite MEI para Mobile e Web.
+  * `src/components/HoverPressable.tsx` e `src/components/Button.tsx`: Criado suporte a animação de hover (`translateY`, `scale`, destaque de cor/sombra e `cursor: pointer`) exclusivo para Desktop Web (`Platform.OS === 'web'`, `width > 768` e `(hover: hover)`), preservando comportamento nativo de toque no mobile; aplicado nos botões de ação de `Finance.tsx`, `Invoice.tsx`, `index.tsx`, `income/create.tsx`, `expense/create.tsx`, `das/create.tsx`, listagens, `Header.tsx` e `HeaderSecundary.tsx`.
+  * `src/components/AnimatedFilterPanel.tsx`: Painel expansível com medição dinâmica via `onLayout` e animação suave de abertura/fechamento (`maxHeight`, `opacity`, `translateY`) aplicado nas listagens `income/list.tsx`, `expense/list.tsx` e `das/list.tsx`.
+* **Padronização de Headers, Rodapé, DateInput e Toast**:
+  * `src/components/Header.tsx` e `src/components/HeaderSecundary.tsx`: Compactados e padronizados na mesma altura; `Header.tsx` simplificado para exibir apenas Nome da Empresa (com chevron) e CNPJ, movendo cidade/UF e endereço para os cards de `src/components/EnterprisePickerModal.tsx`.
+  * `src/components/BottomTabBar.tsx`: Corrigido badge oval no mobile definindo dimensões quadradas fixas (`38x38`, `borderRadius: 19`) em `TabBarItem` com `useRef` na animação de escala e altura de barra reduzida (`72px`/`80px`).
+  * `src/components/DateInput.web.tsx` e `src/components/DateInput.tsx`: Substituído `<input type="date">` por um componente padronizado com ícone de calendário e **Modal de Calendário Customizado** no Design System do app (navegação mensal, seleção rápida de ano e atalho "Hoje"), garantindo consistência entre Desktop Web e navegadores Mobile.
+  * **Correções de Nós de Texto Web e Hidratação**: Convertidas expressões `{string && ...}` para `Boolean(...)` em `Header.tsx`, `Input.tsx`, `DateInput.tsx`, `DateInput.web.tsx`, `EnterprisePickerModal.tsx`, `Account.tsx`, `Enterprise.tsx`, `das/list.tsx` e `expense/list.tsx` (eliminando `Unexpected text node` no `react-native-web`). Adicionado `useServerDocumentContext()` (`headNodes` e `bodyNodes`) em `app/+html.tsx` e guarda `mounted` no `ResponsiveWebShell` de `app/_layout.tsx`.
+  * **Toast Universal e Limpeza de LogBox**: Removidos `console.error` de erros de API/validação e padronizadas todas as mensagens com `Toast.show` (`login.tsx`, `register.tsx`, `Enterprise.tsx`, `Invoice.tsx`, `Sidebar.tsx`, `expense/list.tsx`, etc.) com `CustomToast.tsx` responsivo via `useWindowDimensions()`.
 * **Refactor Visual e Design System do Gerenciador Financeiro**:
   * `app/(tabs)/Finance.tsx`: Redesenhado como Hub Executivo com card de identificação da empresa em gestão, módulos temáticos de Receitas (verde esmeralda `#10b981`), Despesas (laranja coral `#f97316`) e Guia DAS (azul cobalto `#2563eb`), botões de ação com hierarquia visual (primário preenchido + secundário contornado) e card de orientação fiscal do MEI.
   * `app/income/create.tsx`, `app/expense/create.tsx`, `app/das/create.tsx`: Padronizados com container em card flutuante moderno (`#ffffff`, bordas `#e2e8f0` e elevação suave), cabeçalho de categoria com ícone temático e subtítulo explicativo, badge de empresa ativa, campos monetários destacados, suporte completo a anexo de comprovante/NF em despesas e botões de envio com feedback de carregamento (`ActivityIndicator`).
@@ -171,20 +191,48 @@ Objetivo: Permitir acesso pelo navegador no desktop e instalação via PWA no iO
 
 - [x] **1. Armazenamento de Sessão Compatível com Web (`src/utils/storage.ts` e `contexts/AuthContext.tsx`)**:
   - Criado adaptador multiplataforma (`getStorageItem`, `setStorageItem`, `deleteStorageItem`) utilizando `localStorage` na Web (com guarda para SSR/export estático) e `expo-secure-store` no iOS/Android.
-- [x] **2. Seletor de Data Compatível com Web (`src/components/DateInput.web.tsx`)**:
-  - Criada implementação específica `.web.tsx` renderizando `<input type="date" />` estilizado seguindo o design system do app e evitando bundling do `DateTimePickerModal` nativo na Web.
-- [x] **3. Upload Multipart de Arquivos e Alertas na Web (`src/utils/platform.ts`, `app/expense/create.tsx`, `app/(tabs)/Invoice.tsx`)**:
+- [x] **2. Seletor de Data Customizado Compatível com Web (`src/components/DateInput.web.tsx` e `DateInput.tsx`)**:
+  - Criado componente `.web.tsx` com campo padronizado (ícone de calendário + `dd/MM/yyyy`) e Modal de Calendário Customizado no Design System do projeto, funcionando igualmente no Desktop e em navegadores Mobile sem depender de `<input type="date">` nativo.
+- [x] **3. Upload Multipart de Arquivos e Alertas/Confirmações na Web (`src/utils/platform.ts`, `app/expense/create.tsx`, `app/(tabs)/Invoice.tsx`)**:
   - Criado helper `appendPickedFileToFormData` enviando `file.file` (ou blob via `fetch`) na Web e `{ uri, name, type }` no nativo.
-  - Criados helpers `showAlert` e `confirmAction` (`window.alert` / `window.confirm` na Web e `Alert.alert` no nativo) aplicados em todas as telas de confirmação/exclusão (`list.tsx`, `Invoice.tsx`, `Account.tsx`, `Sidebar.tsx`, `Enterprise.tsx`, `login.tsx`, `register.tsx`).
+  - Criado helper `confirmAction` (`window.confirm` na Web e `Alert.alert` no nativo) para exclusões e logout; mensagens de erro/sucesso padronizadas 100% via `Toast.show`.
 - [x] **4. Tratamento de Foco e Teclado no Desktop (`src/components/KeyboardDismissWrapper.tsx`)**:
-  - Criado wrapper condicional que aplica `TouchableWithoutFeedback` + `Keyboard.dismiss` no nativo e retorna os filhos diretamente na Web (`Platform.OS === 'web'`) nos formulários (`income/create.tsx`, `expense/create.tsx`, `das/create.tsx`, `login.tsx`, `register.tsx`).
-- [x] **5. Responsividade Desktop — Nível 1 (`app/_layout.tsx` e ajustes visuais)**:
-  - Adicionado `ResponsiveWebShell` com `useWindowDimensions()` centralizando o app em container `maxWidth: 540` sobre fundo `#e2e8f0` em telas largas (`width > 768`), mantendo 100% da largura no mobile.
-  - Ajustados `maxWidth` em modais (`EnterprisePickerModal.tsx`, `Invoice.tsx`, `income/list.tsx`, `expense/list.tsx`, `das/list.tsx`), grid de KPIs em `app/(tabs)/Chart.tsx` (`width: '48%'`) e `useNativeDriver: Platform.OS !== 'web'` em `BottomTabBar.tsx` e `Sidebar.tsx`.
+  - Wrapper condicional que aplica `TouchableWithoutFeedback` + `Keyboard.dismiss` no nativo e retorna os filhos diretamente na Web (`Platform.OS === 'web'`) nos formulários.
+- [x] **5. Responsividade Desktop — Nível 1 (`app/_layout.tsx` e melhorias visuais)**:
+  - Adicionado `ResponsiveWebShell` com `useWindowDimensions()` e guarda `mounted` centralizando o app em container `maxWidth: 540` sobre fundo `#e2e8f0` em telas largas (`width > 768`), mantendo 100% da largura no mobile.
+  - Implementados `HoverPressable.tsx` (hover exclusivo no Desktop), `AnimatedFilterPanel.tsx` (filtros deslizantes suaves), animação no `MeiThermometer.tsx`, headers compactos (`Header.tsx` / `HeaderSecundary.tsx`) e badge circular perfeito no `BottomTabBar.tsx`.
 - [x] **6. Configuração de PWA e Build Estático (`app.json`, `app/+html.tsx`, `public/manifest.json`)**:
-  - Configurados metadados PWA no `app.json`, criado `app/+html.tsx` com tags `apple-mobile-web-app-capable`, `theme-color` e `<ScrollViewStyleReset />`, e adicionados `public/manifest.json` e `public/icon.png`.
+  - Configurados metadados PWA no `app.json`, criado `app/+html.tsx` com `useServerDocumentContext()`, tags `apple-mobile-web-app-capable`, `theme-color` e `<ScrollViewStyleReset />`, e adicionados `public/manifest.json` e `public/icon.png`.
   - Validado `config/cors.php` no backend Laravel (`allowed_origins => ['*']`) e gerado build estático com sucesso via `npx expo export --platform web` em `dist/`.
-- [ ] **7. Publicação Online (Deploy Web)**:
-  - Publicar a pasta `dist/` (ou conectar repositório) em hospedagem gratuita (Vercel, Netlify ou Cloudflare Pages) apontando `EXPO_PUBLIC_API_URL` para a API em produção.
+
+### 📌 Fase 6: Responsividade Desktop — Nível 2 & Experiência Web Avançada (Próximo Passo Planejado 🔜)
+Objetivo: Evoluir a versão Web Desktop do shell centralizado (Nível 1) para uma experiência de painel SaaS dedicada em telas largas (`width >= 768` / `>= 1024`), mantendo intacta a experiência Mobile/PWA em telas pequenas.
+
+- [ ] **1. Navegação Lateral Fixa no Desktop (`app/(tabs)/_layout.tsx` + Sidebar Desktop)**:
+  - Em telas largas na Web (`Platform.OS === 'web' && width >= 900`), ocultar a `BottomTabBar` inferior e renderizar uma **barra lateral fixa à esquerda** (com logotipo, seletor rápido de empresa ativa, links de *Início*, *Financeiro*, *Notas Fiscais*, *Gráficos*, *Notificações*, *Minha Conta* e *Sair*).
+  - Expandir o container principal no desktop (`maxWidth: 1280`–`1440` ou `100%` fluido com padding adequado) no `ResponsiveWebShell` de `app/_layout.tsx`.
+- [ ] **2. Grids em Múltiplas Colunas no Desktop**:
+  - **Home (`app/(tabs)/index.tsx`)**: Organizar Resumo/Termômetro MEI e grid de KPIs em 2 a 3 colunas no desktop.
+  - **Gerenciador Financeiro (`app/(tabs)/Finance.tsx`)**: Exibir os módulos de *Receitas*, *Despesas* e *Guia DAS* lado a lado em 3 colunas no desktop.
+  - **Gráficos (`app/(tabs)/Chart.tsx`)**: KPIs em 4 colunas no topo e Gráfico de 12 meses lado a lado com o Detalhamento Mensal.
+  - **Listagens (`income/list.tsx`, `expense/list.tsx`, `das/list.tsx`, `Invoice.tsx`)**: Exibir cards em grid de 2 colunas no desktop (ou modo tabela compacta opcional) e painéis de formulário centralizados com `maxWidth: 640`.
+- [ ] **3. Melhorias Exclusivas para Web Desktop**:
+  - Atalhos de teclado úteis (`Escape` para fechar modais/filtros, `Enter` para submeter formulários).
+  - Visualização aprimorada de anexos PDF/XML (abertura em nova aba com `target="_blank"` ou preview modal no desktop).
+  - Ajustes finos de scrollbar, estados de foco (`focus-visible`) nos inputs/botões e estados de hover nos cards de listagem e gráficos.
+
+### 📌 Fase 7: Homologação Online Completa (Stack 100% Gratuita 🔜)
+Objetivo: Colocar toda a solução no ar em produção/homologação gratuita e realizar testes ponta a ponta reais no Desktop, PWA iOS e PWA Android.
+
+- [ ] **1. Banco de Dados MySQL Gratuito (`Aiven.io`)**:
+  - Criar serviço MySQL 8.0 gratuito no Aiven.io e obter credenciais SSL/host/porta.
+- [ ] **2. Deploy da API Laravel 11 (`Render.com`)**:
+  - Subir o repositório `mei-api` no Render.com (plano gratuito), configurar variáveis de ambiente (`DB_*`, `APP_KEY`, `APP_URL`, `SANCTUM_STATEFUL_DOMAINS`), rodar `php artisan migrate --force` e validar `config/cors.php` para o domínio do frontend.
+- [ ] **3. Deploy do Frontend Web + PWA (`Vercel`, `Netlify` ou `Cloudflare Pages`)**:
+  - Configurar `EXPO_PUBLIC_API_URL` apontando para a API publicada no Render.
+  - Publicar o build estático gerado por `npx expo export --platform web` (`dist/`), garantindo HTTPS automático (obrigatório para instalação PWA).
+- [ ] **4. Testes Ponta a Ponta Online & Ajustes Finais**:
+  - Testar fluxos completos (Login, Cadastro, Multi-empresa, Receitas, Despesas + Anexo, DAS, Notas Fiscais, Gráficos e Notificações) via navegador Desktop, Safari iOS (PWA instalado) e Chrome Android (PWA instalado).
+  - Implementar chamada a `POST /logout` no `AuthContext.tsx` para revogar o token no Laravel Sanctum ao encerrar sessão.
 
 
